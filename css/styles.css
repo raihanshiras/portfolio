@@ -55,7 +55,7 @@
 html, body{ width: 100%; margin: 0; padding: 0; }
 html{ scroll-behavior: auto; }
 body{
-  overflow-x: hidden;
+  overflow-x: clip;
   background:
     radial-gradient(
             circle at top center,
@@ -2468,4 +2468,11 @@ html.motion-static .story-bg-word {
   .nav-mark {
     font-size: .78rem;
   }
+}
+
+/* Hide the animated overlay only after the desktop animation controller is ready. */
+.works-portal.is-enhanced .works-header,
+.works-portal.is-enhanced .works-gallery {
+  opacity: 0;
+  visibility: hidden;
 }

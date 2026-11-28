@@ -34,6 +34,7 @@ const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
   "stack.js", "optimized-assets.js"
 ];
+const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {
   const full = join(jsDir, file);
   if (!existsSync(full)) throw new Error("Missing script: js/" + file);
@@ -43,7 +44,20 @@ for (const file of scriptFiles) {
 
 const cssFile = join(root, "css", "styles.css");
 if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
+const cssSource = readFileSync(cssFile, "utf8");
 const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
+for (const match of cssSource.matchAll(/url\\(\\s*["']?(assets\\/[^"')]+)["']?\\s*\\)/g)) {
+  referencedAssets.add(match[1]);
+}
+for (const file of moduleFiles) {
+  const full = join(root, file);
+  if (!existsSync(full)) throw new Error("Missing module: " + file);
+  const result = spawnSync(process.execPath, ["--check", full], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error("JavaScript module syntax error in " + file + ":\\n" + result.stderr);
+}
+const manifestPath = join(root, "assets", "optimized", "manifest.json");
+if (!existsSync(manifestPath)) throw new Error("Missing optimized asset manifest.");
+JSON.parse(readFileSync(manifestPath, "utf8"));
 for (const file of scriptFiles) {
   const source = readFileSync(join(jsDir, file), "utf8");
   for (const match of source.matchAll(/(?:image:\s*|data-src\s*=\s*["'])(assets\/[^"']+?)(?=["'])/g)) {
