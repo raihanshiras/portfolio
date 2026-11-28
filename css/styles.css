@@ -2308,3 +2308,7 @@ html.motion-static .story-bg-word {
   .project-card{width:clamp(190px, 16vw, 240px);}
   .project-body{padding:.75rem;}
 }
+
+@media (min-width:901px){
+  .works-title{font-size:clamp(2.5rem, 4.8vw, 6rem);}
+}
