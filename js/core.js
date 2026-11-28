@@ -398,6 +398,15 @@
   }
 
   let loaded = false;
+  video.addEventListener("error", function () {
+    if (source.dataset.fallbackUsed === "true" || !source.dataset.src) return;
+    source.dataset.fallbackUsed = "true";
+    source.src = source.dataset.src;
+    video.load();
+    const retry = video.play();
+    if (retry && typeof retry.catch === "function") retry.catch(function () {});
+  }, { once: true });
+
   function loadVideo() {
     if (loaded) return;
     loaded = true;
