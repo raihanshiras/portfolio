@@ -1,0 +1,13 @@
+# macOS / editor noise
+.DS_Store
+**/.DS_Store
+.vscode/
+
+# Node tooling
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Generated optimized media (commit this folder after running optimize:images)
+# assets/optimized/

@@ -1,0 +1,77 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const htmlPath = join(root, "index.html");
+if (!existsSync(htmlPath)) throw new Error("Run this check from the portfolio root.");
+
+const html = readFileSync(htmlPath, "utf8");
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+if (duplicates.length) throw new Error("Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
+
+const idSet = new Set(ids);
+const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
+  .map((match) => match[1])
+  .filter((id) => !idSet.has(id));
+if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Set(missingAnchors)].join(", "));
+
+const requiredIds = [
+  "hero", "editorialStory", "stack", "projects", "worksWindow",
+  "worksSky", "worksHeader", "worksGallery", "webViewport",
+  "webTrack", "mediaViewport", "mediaTrack", "contact"
+];
+const missingIds = requiredIds.filter((id) => !idSet.has(id));
+if (missingIds.length) throw new Error("Required elements missing: " + missingIds.join(", "));
+
+const localRefs = [
+  ...html.matchAll(/(?:src|href|data-src)=["']((?:css|js|assets)\/[^"']+)["']/g)
+].map((match) => match[1]);
+
+const jsDir = join(root, "js");
+const scriptFiles = [
+  "core.js", "story.js", "works.js", "scroll-effects.js",
+  "stack.js", "optimized-assets.js"
+];
+const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
+for (const file of scriptFiles) {
+  const full = join(jsDir, file);
+  if (!existsSync(full)) throw new Error("Missing script: js/" + file);
+  const result = spawnSync(process.execPath, ["--check", full], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error("JavaScript syntax error in " + file + ":\n" + result.stderr);
+}
+
+const cssFile = join(root, "css", "styles.css");
+if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
+const cssSource = readFileSync(cssFile, "utf8");
+const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
+for (const match of cssSource.matchAll(/url\(\s*["']?(assets\/[^"')]+)["']?\s*\)/g)) {
+  referencedAssets.add(match[1]);
+}
+for (const file of moduleFiles) {
+  const full = join(root, file);
+  if (!existsSync(full)) throw new Error("Missing module: " + file);
+  const result = spawnSync(process.execPath, ["--check", full], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error("JavaScript module syntax error in " + file + ":\\n" + result.stderr);
+}
+const manifestPath = join(root, "assets", "optimized", "manifest.json");
+if (!existsSync(manifestPath)) throw new Error("Missing optimized asset manifest.");
+JSON.parse(readFileSync(manifestPath, "utf8"));
+for (const file of scriptFiles) {
+  const source = readFileSync(join(jsDir, file), "utf8");
+  for (const match of source.matchAll(/(?:image:\s*|data-src\s*=\s*["'])(assets\/[^"']+?)(?=["'])/g)) {
+    referencedAssets.add(match[1]);
+  }
+}
+for (const asset of referencedAssets) {
+  const full = resolve(root, asset);
+  if (!existsSync(full)) throw new Error("Missing asset: " + asset);
+}
+
+if (html.includes('id="mobileDesktopGate"')) throw new Error("The desktop-only mobile gate is still present.");
+if (html.includes("<style>")) throw new Error("Inline CSS remains; expected css/styles.css.");
+if (/<script>\s*[\s\S]*?<\/script>/i.test(html)) throw new Error("Inline JavaScript remains; expected external JS modules.");
+
+console.log("Portfolio checks passed.");
+console.log("Validated " + ids.length + " unique IDs, " + referencedAssets.size + " referenced assets, and " + scriptFiles.length + " JavaScript files.");
