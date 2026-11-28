@@ -1,0 +1,12 @@
+{
+  "name": "raihan-shiras-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-portfolio.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
