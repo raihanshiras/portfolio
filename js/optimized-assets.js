@@ -3,6 +3,18 @@
 (function () {
   const manifestUrl = "assets/optimized/manifest.json";
 
+  function attachOriginalFallback(img) {
+    const original = img.dataset.assetOriginal;
+    if (!original) return;
+    img.addEventListener("error", function () {
+      if (img.dataset.fallbackUsed === "true") return;
+      img.dataset.fallbackUsed = "true";
+      img.src = original;
+    }, { once: true });
+  }
+
+  document.querySelectorAll("img[data-asset-original]").forEach(attachOriginalFallback);
+
   fetch(manifestUrl, { cache: "force-cache" })
     .then(function (response) {
       if (!response.ok) return null;

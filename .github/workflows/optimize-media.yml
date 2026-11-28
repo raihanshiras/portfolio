@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - "maintenance/phase-1-2"
-    paths-ignore:
-      - "assets/optimized/**"
+    paths:
+      - "assets/**"
+      - "!assets/optimized/**"
+      - "scripts/optimize-images.mjs"
+      - "package.json"
 
 permissions:
   contents: write

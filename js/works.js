@@ -15,27 +15,27 @@
       !webTrack || !mediaTrack || !webViewport || !mediaViewport) return;
 
   const websiteProjects = [
-    { title: "Ehtaram Events", category: "Event Management", meta: "Premium event showcase", image: "assets/projects/project images/website_image_1.jpeg", url: "https://www.ehtaramevents.com/" },
-    { title: "PV Electronics", category: "Electronics", meta: "Modern electronics business", image: "assets/projects/project images/website_image_2.jpeg", url: "https://www.parankamveettilelectronics.com/" },
-    { title: "Zaitoon", category: "Restaurant", meta: "Elegant food experience", image: "assets/projects/project images/website_image_3.jpeg", url: "https://zaitoon-restaurant.vercel.app/" },
-    { title: "Popular Cycles", category: "Retail", meta: "Cycle showroom website", image: "assets/projects/project images/website_image_4.jpeg", url: "https://www.popularcycles.online/" },
-    { title: "Talent Career Guidance Academy", category: "Education", meta: "Guidance and academy site", image: "assets/projects/project images/website_image_5.jpeg", url: "https://talent-six-smoky.vercel.app/" },
-    { title: "Koshi & Associates", category: "Legal", meta: "Professional law firm site", image: "assets/projects/project images/website_image_6.jpeg", url: "https://koshi-associates.vercel.app/" },
-    { title: "Classed Education", category: "Education", meta: "Consultancy and admissions", image: "assets/projects/project images/website_image_7.jpeg", url: "https://classeducationalconsultancy.vercel.app/" },
-    { title: "SS Detailing Studio", category: "Automotive", meta: "Car detailing brand", image: "assets/projects/project images/website_image_8.jpeg", url: "https://ss-detailing-studio-orpin.vercel.app/" }
+    { title: "Ehtaram Events", category: "Event Management", meta: "Premium event showcase", image: "assets/optimized/projects/project images/website_image_1.webp", originalImage: "assets/projects/project images/website_image_1.jpeg", url: "https://www.ehtaramevents.com/" },
+    { title: "PV Electronics", category: "Electronics", meta: "Modern electronics business", image: "assets/optimized/projects/project images/website_image_2.webp", originalImage: "assets/projects/project images/website_image_2.jpeg", url: "https://www.parankamveettilelectronics.com/" },
+    { title: "Zaitoon", category: "Restaurant", meta: "Elegant food experience", image: "assets/optimized/projects/project images/website_image_3.webp", originalImage: "assets/projects/project images/website_image_3.jpeg", url: "https://zaitoon-restaurant.vercel.app/" },
+    { title: "Popular Cycles", category: "Retail", meta: "Cycle showroom website", image: "assets/optimized/projects/project images/website_image_4.webp", originalImage: "assets/projects/project images/website_image_4.jpeg", url: "https://www.popularcycles.online/" },
+    { title: "Talent Career Guidance Academy", category: "Education", meta: "Guidance and academy site", image: "assets/optimized/projects/project images/website_image_5.webp", originalImage: "assets/projects/project images/website_image_5.jpeg", url: "https://talent-six-smoky.vercel.app/" },
+    { title: "Koshi & Associates", category: "Legal", meta: "Professional law firm site", image: "assets/optimized/projects/project images/website_image_6.webp", originalImage: "assets/projects/project images/website_image_6.jpeg", url: "https://koshi-associates.vercel.app/" },
+    { title: "Classed Education", category: "Education", meta: "Consultancy and admissions", image: "assets/optimized/projects/project images/website_image_7.webp", originalImage: "assets/projects/project images/website_image_7.jpeg", url: "https://classeducationalconsultancy.vercel.app/" },
+    { title: "SS Detailing Studio", category: "Automotive", meta: "Car detailing brand", image: "assets/optimized/projects/project images/website_image_8.webp", originalImage: "assets/projects/project images/website_image_8.jpeg", url: "https://ss-detailing-studio-orpin.vercel.app/" }
   ];
 
   const creativeProjects = [
-    { title: "MGM Media Club", category: "Reel", meta: "Short-form motion content", image: "assets/projects/project images/poster_video_1.jpeg", url: "https://www.instagram.com/mgm_mediaclub/reel/DRmKaUnCbym/" },
-    { title: "Talent Poster One", category: "Poster", meta: "Campaign visual", image: "assets/projects/project images/poster_video_2.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYzFgEiRqjJ/" },
-    { title: "Company Kkar", category: "Reel", meta: "Branded motion clip", image: "assets/projects/project images/poster_video_3.jpeg", url: "https://www.instagram.com/company_kkar/reel/DPp0o5jkU7p/" },
-    { title: "Talent Poster Two", category: "Poster", meta: "Editorial layout", image: "assets/projects/project images/poster_video_4.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYzQ787R-jJ/" },
-    { title: "Talent Poster Three", category: "Poster", meta: "Brand poster design", image: "assets/projects/project images/poster_video_5.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYw29B0Cdgb/" },
-    { title: "Talent Reel One", category: "Reel", meta: "Promotional edit", image: "assets/projects/project images/poster_video_6.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DY06zqqRXKn/" },
-    { title: "Talent Poster Four", category: "Poster", meta: "Announcement design", image: "assets/projects/project images/poster_video_7.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYuaZF3JaeM/" },
-    { title: "Talent Reel Two", category: "Reel", meta: "Dynamic motion clip", image: "assets/projects/project images/poster_video_8.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DYwzEJMJUvJ/" },
-    { title: "Talent Reel Three", category: "Reel", meta: "Fast-paced edit", image: "assets/projects/project images/poster_video_9.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DY8zO3lRtLM/" },
-    { title: "Talent Reel Four", category: "Reel", meta: "Cinematic social reel", image: "assets/projects/project images/poster_video_10.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DY4wpldMJ6L/" }
+    { title: "MGM Media Club", category: "Reel", meta: "Short-form motion content", image: "assets/optimized/projects/project images/poster_video_1.webp", originalImage: "assets/projects/project images/poster_video_1.jpeg", url: "https://www.instagram.com/mgm_mediaclub/reel/DRmKaUnCbym/" },
+    { title: "Talent Poster One", category: "Poster", meta: "Campaign visual", image: "assets/optimized/projects/project images/poster_video_2.webp", originalImage: "assets/projects/project images/poster_video_2.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYzFgEiRqjJ/" },
+    { title: "Company Kkar", category: "Reel", meta: "Branded motion clip", image: "assets/optimized/projects/project images/poster_video_3.webp", originalImage: "assets/projects/project images/poster_video_3.jpeg", url: "https://www.instagram.com/company_kkar/reel/DPp0o5jkU7p/" },
+    { title: "Talent Poster Two", category: "Poster", meta: "Editorial layout", image: "assets/optimized/projects/project images/poster_video_4.webp", originalImage: "assets/projects/project images/poster_video_4.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYzQ787R-jJ/" },
+    { title: "Talent Poster Three", category: "Poster", meta: "Brand poster design", image: "assets/optimized/projects/project images/poster_video_5.webp", originalImage: "assets/projects/project images/poster_video_5.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYw29B0Cdgb/" },
+    { title: "Talent Reel One", category: "Reel", meta: "Promotional edit", image: "assets/optimized/projects/project images/poster_video_6.webp", originalImage: "assets/projects/project images/poster_video_6.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DY06zqqRXKn/" },
+    { title: "Talent Poster Four", category: "Poster", meta: "Announcement design", image: "assets/optimized/projects/project images/poster_video_7.webp", originalImage: "assets/projects/project images/poster_video_7.jpeg", url: "https://www.instagram.com/talent.international_academy/p/DYuaZF3JaeM/" },
+    { title: "Talent Reel Two", category: "Reel", meta: "Dynamic motion clip", image: "assets/optimized/projects/project images/poster_video_8.webp", originalImage: "assets/projects/project images/poster_video_8.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DYwzEJMJUvJ/" },
+    { title: "Talent Reel Three", category: "Reel", meta: "Fast-paced edit", image: "assets/optimized/projects/project images/poster_video_9.webp", originalImage: "assets/projects/project images/poster_video_9.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DY8zO3lRtLM/" },
+    { title: "Talent Reel Four", category: "Reel", meta: "Cinematic social reel", image: "assets/optimized/projects/project images/poster_video_10.webp", originalImage: "assets/projects/project images/poster_video_10.jpeg", url: "https://www.instagram.com/talent.international_academy/reel/DY4wpldMJ6L/" }
   ];
 
 
@@ -52,7 +52,7 @@
 
     const img = document.createElement("img");
     img.src = project.image;
-    img.dataset.assetOriginal = project.image;
+    img.dataset.assetOriginal = project.originalImage || project.image;
     img.alt = project.title;
     img.loading = "lazy";
     img.decoding = "async";
