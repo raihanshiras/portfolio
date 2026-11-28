@@ -46,7 +46,7 @@ const cssFile = join(root, "css", "styles.css");
 if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
 const cssSource = readFileSync(cssFile, "utf8");
 const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
-for (const match of cssSource.matchAll(/url\\(\\s*["']?(assets\\/[^"')]+)["']?\\s*\\)/g)) {
+for (const match of cssSource.matchAll(/url\(\s*["']?(assets\/[^"')]+)["']?\s*\)/g)) {
   referencedAssets.add(match[1]);
 }
 for (const file of moduleFiles) {
