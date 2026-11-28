@@ -1,0 +1,45 @@
+name: Optimize portfolio media
+
+on:
+  push:
+    branches:
+      - "maintenance/phase-1-2"
+    paths-ignore:
+      - "assets/optimized/**"
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    name: Generate optimized media
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install media optimizer
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Generate WebP and optional MP4 variants
+        run: npm run optimize:images
+      - name: Verify optimized media and application source
+        run: npm run check
+      - name: Commit generated media
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/optimized/
+          if git diff --cached --quiet; then
+            echo "No optimized media changes to commit."
+          else
+            git commit -m "Optimize portfolio media assets"
+            git push origin "HEAD:\${{ github.ref_name }}"
+          fi
