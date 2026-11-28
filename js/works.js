@@ -1,9 +1,7 @@
 /* WORKS — render first, animate progressively.
    The stage is CSS-sticky on desktop; no forced ScrollTrigger pinType. */
 (function () {
-  const portal = document.querySelector(".works-portal");
-  const windowEl = document.getElementById("worksWindow");
-  const sky = document.getElementById("worksSky");
+  const portal = document.querySelector(".works-showcase");
   const header = document.getElementById("worksHeader");
   const gallery = document.getElementById("worksGallery");
   const webTrack = document.getElementById("webTrack");
@@ -11,7 +9,7 @@
   const webViewport = document.getElementById("webViewport");
   const mediaViewport = document.getElementById("mediaViewport");
 
-  if (!portal || !windowEl || !sky || !header || !gallery ||
+  if (!portal || !header || !gallery ||
       !webTrack || !mediaTrack || !webViewport || !mediaViewport) return;
 
   const websiteProjects = [
@@ -109,7 +107,6 @@
     gallery.style.opacity = "1";
     gallery.style.visibility = "visible";
     gallery.style.transform = "none";
-    windowEl.style.removeProperty("transform");
   }
 
   // Always populate both rails before checking GSAP or motion preferences.
@@ -139,48 +136,60 @@
 
     // The section includes one viewport for the sticky stage plus its scrub range.
     // A longer range gives both project rails time to be seen instead of racing past.
-    scrollLength = Math.max(window.innerHeight * 2.4, rowSpan * 1.65);
+    scrollLength = Math.max(window.innerHeight * 1.7, rowSpan * 1.3);
     portal.style.height = Math.ceil(window.innerHeight + scrollLength) + "px";
   }
 
   measureWorks();
 
-  gsap.set(header, { autoAlpha: 0, y: 18 });
-  gsap.set(gallery, { autoAlpha: 0, y: 26 });
+  gsap.fromTo(
+    header,
+    { autoAlpha: 0, y: 18 },
+    {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.72,
+      ease: "power3.out",
+      scrollTrigger: { trigger: portal, start: "top 76%", once: true }
+    }
+  );
+
+  gsap.fromTo(
+    gallery.querySelectorAll(".project-card"),
+    { autoAlpha: 0, y: 18 },
+    {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.58,
+      stagger: 0.035,
+      ease: "power3.out",
+      scrollTrigger: { trigger: gallery, start: "top 88%", once: true }
+    }
+  );
 
   const timeline = gsap.timeline({
     scrollTrigger: {
       trigger: portal,
       start: "top top",
       end: function () { return "+=" + scrollLength; },
-      scrub: 0.5,
+      scrub: 0.85,
       invalidateOnRefresh: true,
       anticipatePin: 1
     }
   });
 
   timeline.fromTo(
-    windowEl,
-    { scale: 0.72, borderRadius: "999px", borderWidth: "14px", y: 0 },
-    { scale: 1, width: "100vw", height: "100vh", borderRadius: "0px", borderWidth: "0px", y: 0, ease: "none", duration: 0.4 },
+    webTrack,
+    { x: 0 },
+    { x: function () { return -webDistance; }, ease: "none", duration: 1 },
     0
   );
-
   timeline.fromTo(
-    sky,
-    { scale: 1, filter: "saturate(1.02) contrast(1.02) brightness(.98)" },
-    { scale: 1.04, filter: "saturate(1.03) contrast(1.03) brightness(.94)", ease: "none", duration: 0.42 },
+    mediaTrack,
+    { x: function () { return -mediaDistance; } },
+    { x: 0, ease: "none", duration: 1 },
     0
   );
-
-  timeline.to(header, { autoAlpha: 1, y: 0, ease: "none", duration: 0.2 }, 0.32);
-  timeline.to(sky, { filter: "saturate(1.02) contrast(1.02) brightness(.90)", ease: "none", duration: 0.2 }, 0.46);
-  timeline.to(header, { autoAlpha: 0, y: -24, ease: "none", duration: 0.24 }, 0.64);
-  timeline.to(gallery, { autoAlpha: 1, y: 0, ease: "none", duration: 0.24 }, 0.74);
-  timeline.to(sky, { filter: "saturate(1.01) contrast(1.01) brightness(.86)", ease: "none", duration: 0.3 }, 0.78);
-
-  timeline.fromTo(webTrack, { x: 0 }, { x: function () { return -webDistance; }, ease: "none", duration: 1.1 }, 0.88);
-  timeline.fromTo(mediaTrack, { x: function () { return -mediaDistance; } }, { x: 0, ease: "none", duration: 1.1 }, 0.88);
 
   function refreshWorks() {
     measureWorks();

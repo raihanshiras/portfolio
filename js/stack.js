@@ -9,6 +9,7 @@
   const pCopy  = panel && panel.querySelector('.atelier-panel-copy');
   let switchTimer = null;
   let activeRow = null;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function fillPanel(row){
     if(!panel) return;
@@ -29,7 +30,7 @@
     index.classList.add('has-active');
 
     if(panel){
-      if(instant){
+      if(instant || prefersReducedMotion){
         clearTimeout(switchTimer);
         panel.classList.remove('is-switching');
         fillPanel(row);
@@ -39,7 +40,7 @@
         switchTimer = setTimeout(() => {
           fillPanel(row);
           panel.classList.remove('is-switching');
-        }, 240);
+        }, 190);
       }
     }
   }
@@ -48,8 +49,9 @@
     const head = row.querySelector('.atelier-row-head');
     if(!head) return;
     head.addEventListener('click', () => activate(row, false));
-    if(window.matchMedia('(hover: hover)').matches){
-      head.addEventListener('mouseenter', () => activate(row, false));
+    head.addEventListener('focus', () => activate(row, false));
+    if(window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+      head.addEventListener('pointerenter', () => activate(row, false));
     }
   });
 

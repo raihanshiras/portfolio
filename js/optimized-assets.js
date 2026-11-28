@@ -39,11 +39,6 @@
         document.documentElement.style.setProperty("--branch-image", 'url("/' + branchImage + '")');
       }
 
-      const videoSource = document.querySelector("#definesVideo source[data-src]");
-      const optimizedVideo = manifest["assets/whoamibg.mp4"];
-      if (videoSource && optimizedVideo) {
-        videoSource.dataset.optimizedSrc = optimizedVideo;
-      }
     })
     .catch(function () {
       // An absent manifest is expected until npm run optimize:images is run.

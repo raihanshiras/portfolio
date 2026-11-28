@@ -18,9 +18,9 @@ const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
 if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Set(missingAnchors)].join(", "));
 
 const requiredIds = [
-  "hero", "editorialStory", "stack", "projects", "worksWindow",
-  "worksSky", "worksHeader", "worksGallery", "webViewport",
-  "webTrack", "mediaViewport", "mediaTrack", "contact"
+  "hero", "editorialStory", "stack", "projects", "worksHeader",
+  "worksGallery", "webViewport", "webTrack", "mediaViewport",
+  "mediaTrack", "contact"
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 if (missingIds.length) throw new Error("Required elements missing: " + missingIds.join(", "));
@@ -70,6 +70,10 @@ for (const asset of referencedAssets) {
 }
 
 if (html.includes('id="mobileDesktopGate"')) throw new Error("The desktop-only mobile gate is still present.");
+if (html.includes('class="defines-section"') || html.includes('id="definesVideo"')) throw new Error("The removed What Defines Me section is still present.");
+if (html.includes('From Thought') || html.includes('class="works-intro"') || html.includes('id="worksWindow"') || html.includes('id="worksSky"')) throw new Error("The removed Thought to Design / image-window showcase is still present.");
+if (html.includes('class="story-metrics"') || html.includes('data-count=')) throw new Error("Placeholder story counters must not return.");
+if ((html.match(/class="story-disclosure"/g) || []).length !== 3) throw new Error("All three optional story disclosures must be present.");
 if (html.includes("<style>")) throw new Error("Inline CSS remains; expected css/styles.css.");
 if (/<script>\s*[\s\S]*?<\/script>/i.test(html)) throw new Error("Inline JavaScript remains; expected external JS modules.");
 
