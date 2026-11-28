@@ -19,7 +19,7 @@ jobs:
       - name: Check out branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -41,5 +41,5 @@ jobs:
             echo "No optimized media changes to commit."
           else
             git commit -m "Optimize portfolio media assets"
-            git push origin "HEAD:\${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
