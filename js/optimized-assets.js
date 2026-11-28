@@ -36,7 +36,7 @@
 
       const branchImage = manifest["assets/transparent-branch.png"];
       if (branchImage) {
-        document.documentElement.style.setProperty("--branch-image", 'url("' + branchImage + '")');
+        document.documentElement.style.setProperty("--branch-image", 'url("/' + branchImage + '")');
       }
 
       const videoSource = document.querySelector("#definesVideo source[data-src]");

@@ -33,7 +33,7 @@
   --branch-x: 0px;
   --branch-y: 0px;
   --branch-rot: 0deg;
-  --branch-image: url('assets/optimized/transparent-branch.webp');
+  --branch-image: url('/assets/optimized/transparent-branch.webp');
 
   --hero-top-opacity: 0;
   --hero-top-translate: 18px;
@@ -114,7 +114,7 @@ h1, h2, h3{ font-family: var(--font-display); }
 .foreground-overlay{
   position: absolute;
   inset: -2%;
-  background-image: var(--branch-image, url('assets/optimized/transparent-branch.webp'));
+  background-image: var(--branch-image, url('/assets/transparent-branch.png'));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
