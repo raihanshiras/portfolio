@@ -1,0 +1,121 @@
+/* Phase 2 — one continuous, sticky WebGL stage. */
+.experience-shell { position: relative; isolation: isolate; }
+.scene-viewport {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 76% 48%, rgba(118, 148, 82, .11), transparent 34%),
+    radial-gradient(ellipse at 51% 100%, rgba(98, 118, 78, .06), transparent 50%);
+}
+#triadCanvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
+.scene-is-live #triadCanvas { opacity: 1; }
+.scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: .9;
+  transition: opacity .8s ease;
+}
+.scene-is-live .scene-fallback { opacity: 0; }
+.scene-fallback svg { width: min(56vw, 760px); height: auto; overflow: visible; transform: translateX(13vw) rotate(-7deg); }
+.scene-fallback path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene-fallback .fallback-form-a { stroke: rgba(207, 238, 166, .78); stroke-width: 15; filter: drop-shadow(0 0 18px rgba(192, 232, 137, .18)); }
+.scene-fallback .fallback-form-b { stroke: rgba(224, 237, 213, .68); stroke-width: 12; filter: drop-shadow(0 0 22px rgba(219, 238, 199, .15)); }
+.scene-fallback .fallback-form-c { stroke: rgba(180, 211, 145, .82); stroke-width: 9; filter: drop-shadow(0 0 14px rgba(190, 230, 139, .18)); }
+.hero, .cinematic-sequence { position: relative; z-index: 1; }
+.hero { background: transparent; }
+.hero::before { z-index: 0; }
+.hero-copy { max-width: 100%; }
+.hero-art { opacity: .18; }
+.scene-is-live .hero-art { opacity: 0; }
+.cinematic-sequence {
+  position: relative;
+  background: linear-gradient(180deg, rgba(8, 9, 8, .18), rgba(8, 9, 8, .08) 50%, rgba(8, 9, 8, .36));
+}
+.sequence-beat {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 8rem var(--gutter);
+  position: relative;
+  border-top: 1px solid rgba(235, 241, 226, .08);
+}
+.sequence-beat::before {
+  content: "";
+  position: absolute;
+  left: var(--gutter);
+  top: 16%;
+  width: min(32vw, 420px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(208,245,138,.45), transparent);
+}
+.beat-copy { width: min(42rem, 48vw); position: relative; z-index: 2; }
+.beat-index, .beat-kicker, .beat-foot {
+  color: #909986;
+  font: 500 .62rem "DM Mono", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.beat-kicker { color: var(--accent); margin: 0 0 1.6rem; }
+.beat-copy h2 {
+  margin: 0;
+  max-width: 10ch;
+  font-size: clamp(4rem, 9.2vw, 9.5rem);
+  line-height: .82;
+  letter-spacing: -.105em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.beat-copy h2 em { color: #a7b29b; font-style: normal; }
+.beat-copy > p:not(.beat-kicker) {
+  max-width: 25rem;
+  margin: 2rem 0 0 .25rem;
+  color: #aab0a2;
+  font-size: clamp(.88rem, 1.15vw, 1rem);
+  line-height: 1.85;
+}
+.beat-foot { display: flex; align-items: center; gap: 1rem; margin-top: 2.5rem; }
+.beat-foot i { display: block; width: 42px; height: 1px; background: var(--accent); opacity: .7; }
+.beat-index { display: inline-block; margin-bottom: 1.2rem; }
+.beat-copy { opacity: .4; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.sequence-beat.is-current .beat-copy { opacity: 1; transform: translateY(0); }
+.scene-coordinate {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 13%;
+  color: #78816f;
+  font: 500 .55rem "DM Mono", monospace;
+  letter-spacing: .12em;
+}
+.scene-live-label {
+  position: absolute;
+  right: var(--gutter);
+  top: 16%;
+  color: rgba(208,245,138,.6);
+  font: 500 .55rem "DM Mono", monospace;
+  letter-spacing: .14em;
+}
+@media (max-width: 700px) {
+  .scene-viewport { background: radial-gradient(ellipse at 76% 30%, rgba(118,148,82,.14), transparent 44%); }
+  .scene-fallback svg { width: 94vw; transform: translate(18vw, -10vh) rotate(-7deg); opacity: .62; }
+  .hero-art { opacity: .1; }
+  .sequence-beat { min-height: 92svh; padding: 7rem var(--gutter) 6rem; align-items: end; }
+  .beat-copy { width: min(100%, 34rem); padding-bottom: 8vh; }
+  .beat-copy h2 { font-size: clamp(4rem, 16vw, 6.5rem); max-width: 8ch; }
+  .beat-copy > p:not(.beat-kicker) { max-width: 23rem; margin-top: 1.2rem; font-size: .86rem; }
+  .sequence-beat::before { top: 12%; width: 58vw; }
+  .scene-coordinate { display: none; }
+  .scene-live-label { top: 12%; font-size: .48rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #triadCanvas { display: none; }
+  .scene-fallback, .hero-art { opacity: 1 !important; }
+  .beat-copy { opacity: 1; transform: none; transition: none; }
+}
