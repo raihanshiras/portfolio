@@ -197,7 +197,8 @@ export async function createExperience() {
     pointer.y += (pointer.targetY - pointer.y) * Math.min(1, delta * 5.5);
     pointerRig.rotation.y = pointer.x * 0.14;
     pointerRig.rotation.x = -pointer.y * 0.09;
-    pointerRig.position.y = Math.sin(time * 0.00042) * 0.035;
+    pointerRig.position.x = pointer.x * 0.14;
+    pointerRig.position.y = pointer.y * 0.09 + Math.sin(time * 0.00042) * 0.035;
     halo.rotation.z += delta * 0.025;
     dust.rotation.y += delta * 0.006;
     dust.rotation.x = Math.sin(time * 0.00012) * 0.018;
