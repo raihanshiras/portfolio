@@ -1,125 +1,49 @@
 import * as THREE from "three";
-
-function makeOrganicPath(points) {
-  return new THREE.CatmullRomCurve3(
-    points.map((point) => new THREE.Vector3(...point)),
-    true,
-    "catmullrom",
-    0.42
-  );
+function organicPath(points) {
+  return new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, "centripetal", 0.35);
 }
-
-function makeVariableRibbon(curve, options = {}) {
-  const tubularSegments = options.tubularSegments || 420;
-  const radialSegments = options.radialSegments || 18;
-  const frames = curve.computeFrenetFrames(tubularSegments, true);
-  const positions = [];
-  const colors = [];
-  const indices = [];
-  const colorA = new THREE.Color(options.colorA || "#d9f5b0");
-  const colorB = new THREE.Color(options.colorB || "#75856a");
-  const colorC = new THREE.Color(options.colorC || "#edf4e3");
-
-  for (let i = 0; i <= tubularSegments; i += 1) {
-    const u = i / tubularSegments;
-    const center = curve.getPointAt(u);
-    const tangent = frames.tangents[i];
-    const normal = frames.normals[i];
-    const binormal = frames.binormals[i];
-    const swell = 0.78 + 0.18 * Math.sin(u * Math.PI * 2 + (options.phase || 0)) +
-      0.09 * Math.sin(u * Math.PI * 6 + 0.8);
-    const taper = 0.82 + 0.18 * Math.pow(Math.sin(Math.PI * u), 0.45);
-    const width = (options.radius || 0.16) * swell * taper;
-    const depth = width * (options.depthRatio || 0.58);
-
-    for (let j = 0; j <= radialSegments; j += 1) {
-      const v = j / radialSegments;
-      const angle = v * Math.PI * 2;
-      const ripple = 1 + 0.035 * Math.sin(angle * 3 + u * 9);
-      const point = center.clone()
-        .addScaledVector(normal, Math.cos(angle) * width * ripple)
-        .addScaledVector(binormal, Math.sin(angle) * depth * ripple);
-      positions.push(point.x, point.y, point.z);
-
-      const shade = Math.max(0, Math.min(1, 0.5 + 0.35 * Math.sin(u * Math.PI * 2 + v * 3)));
-      const color = colorA.clone().lerp(colorB, shade).lerp(colorC, Math.pow(Math.max(0, Math.sin(angle)), 8) * 0.22);
-      colors.push(color.r, color.g, color.b);
+function sweptRibbon(curve, options) {
+  const segments=360, bevelSteps=12, frames=curve.computeFrenetFrames(segments,false);
+  const positions=[], colors=[], indices=[];
+  const a=new THREE.Color(options.colorA), b=new THREE.Color(options.colorB), c=new THREE.Color(options.colorC);
+  for(let i=0;i<=segments;i++){
+    const u=i/segments, center=curve.getPointAt(u), n=frames.normals[i], bin=frames.binormals[i];
+    const taper=Math.pow(Math.max(.025,Math.sin(Math.PI*u)),.32);
+    const width=options.width*taper*(.82+.18*Math.sin(u*Math.PI*2+options.phase));
+    const thick=options.thickness*(.88+.12*Math.sin(u*Math.PI*4));
+    for(let j=0;j<=bevelSteps;j++){
+      const v=j/bevelSteps, across=(v*2-1)*width, edge=Math.pow(Math.abs(v*2-1),5);
+      const p=center.clone().addScaledVector(n,across).addScaledVector(bin,(edge-.35)*thick);
+      positions.push(p.x,p.y,p.z);
+      const highlight=Math.pow(Math.max(0,1-Math.abs(v*2-1)),5);
+      const longitudinal=.5+.5*Math.sin(u*Math.PI*2+options.phase);
+      const color=a.clone().lerp(b,longitudinal*.62).lerp(c,highlight*.7);
+      colors.push(color.r,color.g,color.b);
     }
   }
-
-  for (let i = 0; i < tubularSegments; i += 1) {
-    for (let j = 0; j < radialSegments; j += 1) {
-      const a = i * (radialSegments + 1) + j;
-      const b = a + radialSegments + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
-    }
+  for(let i=0;i<segments;i++) for(let j=0;j<bevelSteps;j++){
+    const p=i*(bevelSteps+1)+j, q=p+bevelSteps+1;
+    indices.push(p,p+1,q,q,p+1,q+1);
   }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  return geometry;
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  g.setIndex(indices); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
-
-function makeAccentCurve(curve, color, radius = 0.009) {
-  const geometry = new THREE.TubeGeometry(curve, 360, radius, 8, true);
-  const material = new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity: 0.48,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  return new THREE.Mesh(geometry, material);
+function edgeTrace(curve,color){
+  const g=new THREE.TubeGeometry(curve,300,.012,8,false);
+  return new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}));
 }
-
-export function createTriadForms(THREERef, materials) {
-  const paths = [
-    makeOrganicPath([
-      [-1.18, -0.95, 0.18], [-1.56, -0.22, -0.10], [-1.08, 0.72, -0.34],
-      [-0.16, 1.22, -0.18], [0.82, 0.72, 0.26], [1.20, -0.18, 0.44],
-      [0.58, -1.03, 0.28], [-0.34, -1.20, 0.02]
-    ]),
-    makeOrganicPath([
-      [-1.20, 0.55, -0.30], [-0.72, 1.18, -0.12], [0.22, 1.03, 0.30],
-      [1.14, 0.48, 0.46], [1.10, -0.42, 0.20], [0.34, -1.12, -0.22],
-      [-0.62, -0.88, -0.42], [-1.30, -0.10, -0.26]
-    ]),
-    makeOrganicPath([
-      [-0.78, -1.10, -0.42], [-0.22, -0.72, -0.12], [0.08, -0.02, 0.32],
-      [0.72, 0.62, 0.46], [1.34, 0.68, 0.22], [1.18, -0.12, -0.18],
-      [0.52, -0.86, -0.48], [-0.12, -1.24, -0.40]
-    ])
+export function createTriadForms(THREERef,materials){
+  const designs=[
+    {path:organicPath([[-1.12,-1.42,.12],[-1.28,-.62,-.02],[-1.16,.30,-.18],[-.70,1.18,-.12],[.04,1.48,.16],[.82,1.18,.30],[1.20,.42,.18],[1.10,-.52,-.12],[.72,-1.32,-.24]]),width:.22,thickness:.075,phase:.3,colorA:"#e8f6d8",colorB:"#7c9a66",colorC:"#ffffff"},
+    {path:organicPath([[-1.62,.86,-.62],[-1.06,1.12,-.30],[-.38,.74,.12],[.34,.08,.48],[1.04,-.52,.56],[1.66,-.44,.22],[1.54,.22,-.18],[.82,.62,-.46],[.10,.32,-.62]]),width:.27,thickness:.055,phase:2.2,colorA:"#dbe8d2",colorB:"#81977b",colorC:"#f8fff2"},
+    {path:organicPath([[-1.30,-1.36,-.52],[-.58,-1.10,-.16],[.12,-.54,.30],[.58,.18,.62],[.72,.92,.46],[1.22,1.40,.12],[1.66,1.02,-.26],[1.32,.40,-.58],[.62,.12,-.72]]),width:.18,thickness:.045,phase:4.4,colorA:"#d7edbb",colorB:"#89a975",colorC:"#ffffff"}
   ];
-
-  const specs = [
-    { material: materials.structure, radius: 0.19, depthRatio: 0.58, phase: 0.2, colorA: "#d8f1b0", colorB: "#66755b", colorC: "#efffe1" },
-    { material: materials.flow, radius: 0.175, depthRatio: 0.68, phase: 2.1, colorA: "#c2d3b2", colorB: "#6d826a", colorC: "#ffffff" },
-    { material: materials.expression, radius: 0.145, depthRatio: 0.52, phase: 4.3, colorA: "#edf4e7", colorB: "#829b73", colorC: "#f6ffe9" }
-  ];
-
-  const forms = paths.map((path, index) => {
-    const geometry = makeVariableRibbon(path, specs[index]);
-    const mesh = new THREERef.Mesh(geometry, specs[index].material);
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    mesh.userData.basePosition = [
-      [-0.35, 0.12, 0.18],
-      [0.34, -0.12, -0.12],
-      [0.02, 0.12, 0.36]
-    ][index];
-    mesh.position.set(...mesh.userData.basePosition);
-    mesh.rotation.set(
-      [0.10, -0.26, 0.18][index],
-      [0.12, 0.68, -0.54][index],
-      [-0.25, 0.20, 0.64][index]
-    );
-    mesh.add(makeAccentCurve(path, ["#d3f99c", "#dcead1", "#c6e2a6"][index]));
-    return mesh;
+  return designs.map((d,i)=>{
+    const mesh=new THREERef.Mesh(sweptRibbon(d.path,d),materials[i]);
+    mesh.position.set([-.30,.24,.02][i],[.02,-.06,.12][i],[.22,-.18,.42][i]);
+    mesh.rotation.set([.08,-.32,.48][i],[.18,.82,-.64][i],[-.18,.16,.54][i]);
+    mesh.add(edgeTrace(d.path,["#d9f5b0","#dcead1","#c6e2a6"][i])); return mesh;
   });
-
-  return forms;
 }
