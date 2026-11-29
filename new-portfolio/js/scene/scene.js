@@ -11,7 +11,7 @@ const smooth = (a, b, value) => {
 };
 
 const cameraStops=[
-{x:.15,y:.05,z:9.8,lookX:.18,lookY:.02,scale:.94,rotation:-.10,tilt:.04},
+{x:.15,y:.05,z:9.8,lookX:.18,lookY:.02,scale:.88,rotation:-.10,tilt:.04},
 {x:-.85,y:.34,z:7.2,lookX:-.45,lookY:.16,scale:1.22,rotation:.52,tilt:-.18},
 {x:.92,y:-.32,z:6.6,lookX:.38,lookY:-.08,scale:1.28,rotation:1.78,tilt:.22},
 {x:.12,y:.72,z:7,lookX:.10,lookY:.28,scale:1.30,rotation:3.10,tilt:-.24},
@@ -105,8 +105,8 @@ export async function createExperience() {
   const materials = createTriadMaterials();
   const forms = createTriadForms(THREE, materials);
   forms.forEach((form) => sculpture.add(form));
-  storyRig.position.set(isMobile ? 0.2 : 1.28, isMobile ? -0.12 : 0.05, 0);
-  sculpture.scale.setScalar(isMobile ? 0.68 : 1.0);
+  storyRig.position.set(isMobile ? 0.08 : 1.58, isMobile ? -0.12 : 0.05, 0);
+  sculpture.scale.setScalar(isMobile ? 0.62 : 0.92);
 
   const halo = new THREE.Mesh(
     new THREE.TorusGeometry(2.65, 0.004, 6, 240),
@@ -159,7 +159,7 @@ export async function createExperience() {
     camera.lookAt(lerp(from.lookX, to.lookX, t), lerp(from.lookY, to.lookY, t), 0);
     storyRig.rotation.y = lerp(from.rotation, to.rotation, t);
     storyRig.rotation.x = lerp(from.tilt, to.tilt, t);
-    sculpture.scale.setScalar(lerp(from.scale, to.scale, t) * (isMobile ? 0.68 : 1));
+    sculpture.scale.setScalar(lerp(from.scale, to.scale, t) * (isMobile ? 0.62 : 0.92));
     const narrativePosition = progress * 4;
     focusLights.forEach((light, lightIndex) => {
       const focus = clamp(1 - Math.abs(narrativePosition - (lightIndex + 1)), 0, 1);
@@ -187,7 +187,7 @@ export async function createExperience() {
     camera.fov = width < 700 ? 43 : 34;
     camera.updateProjectionMatrix();
     isMobile = width < 700;
-    storyRig.position.x = isMobile ? 0.15 : 1.28;
+    storyRig.position.x = isMobile ? 0.08 : 1.58;
     setStoryProgress(progress);
   }
 
