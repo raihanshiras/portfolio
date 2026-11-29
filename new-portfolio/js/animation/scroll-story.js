@@ -8,6 +8,15 @@ export function bindScrollStory(experience) {
   if (!sequence || !experience) return null;
 
   const progress = { value: 0 };
+  const beats = Array.from(sequence.querySelectorAll(".sequence-beat"));
+  const activeObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      beats.forEach((beat) => beat.classList.toggle("is-current", beat === entry.target));
+    });
+  }, { rootMargin: "-36% 0px -36% 0px", threshold: 0 });
+  beats.forEach((beat) => activeObserver.observe(beat));
+  if (beats[0]) beats[0].classList.add("is-current");
   const timeline = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
@@ -22,20 +31,21 @@ export function bindScrollStory(experience) {
 
   timeline.to(progress, { value: 1, duration: 1 }, 0);
 
-  const beats = Array.from(sequence.querySelectorAll(".sequence-beat"));
   beats.forEach((beat, index) => {
     const label = beat.querySelector(".beat-index");
     if (label) label.textContent = "0" + (index + 1) + " / 05";
   });
 
   const refresh = () => ScrollTrigger.refresh();
-  window.addEventListener("load", refresh, { once: true });
+  requestAnimationFrame(refresh);
+  window.addEventListener("resize", refresh, { passive: true });
   return {
     timeline,
     destroy() {
       timeline.scrollTrigger?.kill();
       timeline.kill();
-      window.removeEventListener("load", refresh);
+      activeObserver.disconnect();
+      window.removeEventListener("resize", refresh);
       ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     }
   };
