@@ -145,10 +145,12 @@ async function bootTriad() {
     document.documentElement.classList.add("scene-is-live");
 
     try {
-      const [{ bindScrollStory }, { bindPointerMotion }] = await Promise.all([
+      const [{ bindScrollStory }, { bindPointerMotion }, { playTriadIntro }] = await Promise.all([
         import("./animation/scroll-story.js"),
-        import("./animation/pointer-motion.js")
+        import("./animation/pointer-motion.js"),
+        import("./animation/intro.js")
       ]);
+      playTriadIntro(experience);
       bindScrollStory(experience);
       bindPointerMotion(experience);
     } catch (motionError) {
