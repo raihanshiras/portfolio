@@ -1,0 +1,255 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createTriadForms } from "./geometry.js";
+import { createTriadMaterials } from "./materials.js";
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, value) => {
+  const t = clamp((value - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+const cameraStops = [
+  { x: 0.15, y: 0.02, z: 9.6, lookX: 0.16, lookY: 0.02, scale: 1.0, rotation: -0.12 },
+  { x: -0.35, y: 0.16, z: 8.5, lookX: 0.10, lookY: 0.02, scale: 1.06, rotation: 0.48 },
+  { x: 0.62, y: -0.04, z: 8.25, lookX: 0.10, lookY: 0.0, scale: 1.10, rotation: 1.28 },
+  { x: 0.92, y: 0.12, z: 8.65, lookX: 0.08, lookY: 0.02, scale: 1.12, rotation: 2.15 },
+  { x: 0.30, y: 0.02, z: 10.1, lookX: 0.12, lookY: 0.0, scale: 0.98, rotation: Math.PI * 2 }
+];
+
+const formStops = [
+  [[-0.48, 0.16, 0.36], [0.48, -0.16, -0.28], [0.02, 0.22, 0.48]],
+  [[-0.66, 0.10, 0.82], [0.45, -0.18, -0.30], [0.04, 0.18, 0.20]],
+  [[-0.42, 0.18, 0.28], [0.64, -0.10, 0.78], [-0.04, 0.18, 0.12]],
+  [[-0.46, 0.16, 0.20], [0.44, -0.10, 0.18], [0.22, 0.28, 0.88]],
+  [[-0.35, 0.12, 0.18], [0.34, -0.12, -0.12], [0.02, 0.12, 0.36]]
+];
+
+export async function createExperience() {
+  const canvas = document.getElementById("triadCanvas");
+  const viewport = document.getElementById("sceneViewport");
+  if (!canvas || !viewport || !window.WebGLRenderingContext) throw new Error("WebGL is unavailable");
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    powerPreference: "high-performance"
+  });
+  const isMobile = window.matchMedia("(max-width: 700px)").matches;
+  const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2("#090c08", 0.024);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = new RoomEnvironment();
+  const envTexture = pmrem.fromScene(environment, 0.04).texture;
+  scene.environment = envTexture;
+  environment.dispose();
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 70);
+  camera.position.set(0.15, 0.02, 9.6);
+
+  scene.add(new THREE.HemisphereLight("#dcebd1", "#141a11", 1.05));
+
+  const key = new THREE.AreaLight ? new THREE.AreaLight("#efffe0", 32, 4, 4) : new THREE.PointLight("#efffe0", 42, 18);
+  key.position.set(1.8, 3.2, 5.5);
+  scene.add(key);
+  const rim = new THREE.PointLight("#c7f58b", 24, 16);
+  rim.position.set(-4.2, 1.4, -2.7);
+  scene.add(rim);
+  const fill = new THREE.PointLight("#dbe7d3", 13, 18);
+  fill.position.set(4.3, -2.8, 3.2);
+  scene.add(fill);
+  const lowAccent = new THREE.PointLight("#8fae68", 8, 12);
+  lowAccent.position.set(-1.2, -3.3, 1.5);
+  scene.add(lowAccent);
+
+  const storyRig = new THREE.Group();
+  const pointerRig = new THREE.Group();
+  const sculpture = new THREE.Group();
+  storyRig.add(pointerRig);
+  pointerRig.add(sculpture);
+  scene.add(storyRig);
+
+  const materials = createTriadMaterials();
+  const forms = createTriadForms(THREE, materials);
+  forms.forEach((form) => sculpture.add(form));
+  storyRig.position.set(isMobile ? 0.2 : 1.28, isMobile ? -0.12 : 0.05, 0);
+  sculpture.scale.setScalar(isMobile ? 0.78 : 1.0);
+
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(2.25, 0.008, 6, 240),
+    new THREE.MeshBasicMaterial({ color: "#b7d68b", transparent: true, opacity: 0.16 })
+  );
+  halo.rotation.set(1.18, 0.32, -0.4);
+  halo.position.z = -0.75;
+  sculpture.add(halo);
+
+  const dustCount = isMobile ? 95 : 170;
+  const dustPositions = new Float32Array(dustCount * 3);
+  const dustSizes = new Float32Array(dustCount);
+  for (let i = 0; i < dustCount; i += 1) {
+    dustPositions[i * 3] = (Math.random() - 0.5) * 12;
+    dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 5 - 2;
+    dustSizes[i] = Math.random() * 1.2 + 0.3;
+  }
+  const dustGeometry = new THREE.BufferGeometry();
+  dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+  const dustMaterial = new THREE.PointsMaterial({
+    color: "#d9efb6",
+    size: 0.018,
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+  const dust = new THREE.Points(dustGeometry, dustMaterial);
+  scene.add(dust);
+
+  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+  let progress = 0;
+  let active = true;
+  let visible = true;
+  let lastTime = 0;
+  let frame = 0;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function setStoryProgress(value) {
+    progress = clamp(value, 0, 1);
+    const scaled = progress * 4;
+    const index = Math.min(3, Math.floor(scaled));
+    const t = smooth(0, 1, scaled - index);
+    const from = cameraStops[index];
+    const to = cameraStops[index + 1];
+    camera.position.set(
+      lerp(from.x, to.x, t),
+      lerp(from.y, to.y, t),
+      lerp(from.z, to.z, t)
+    );
+    camera.lookAt(lerp(from.lookX, to.lookX, t), lerp(from.lookY, to.lookY, t), 0);
+    storyRig.rotation.y = lerp(from.rotation, to.rotation, t);
+    sculpture.scale.setScalar(lerp(from.scale, to.scale, t) * (isMobile ? 0.78 : 1));
+
+    forms.forEach((form, formIndex) => {
+      const a = formStops[index][formIndex];
+      const b = formStops[index + 1][formIndex];
+      form.position.set(
+        lerp(a[0], b[0], t),
+        lerp(a[1], b[1], t),
+        lerp(a[2], b[2], t)
+      );
+    });
+  }
+
+  function resize() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    renderer.setSize(width, height, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia("(max-width: 700px)").matches ? 1.15 : 1.5));
+    camera.aspect = width / height;
+    camera.fov = width < 700 ? 43 : 36;
+    camera.updateProjectionMatrix();
+    const mobileNow = width < 700;
+    sculpture.scale.setScalar(mobileNow ? 0.78 : 1);
+    storyRig.position.x = mobileNow ? 0.15 : 1.28;
+  }
+
+  function tick(time) {
+    if (!active || !visible || document.hidden) {
+      frame = 0;
+      return;
+    }
+    const delta = Math.min((time - (lastTime || time)) / 1000, 0.05);
+    lastTime = time;
+    pointer.x += (pointer.targetX - pointer.x) * Math.min(1, delta * 5.5);
+    pointer.y += (pointer.targetY - pointer.y) * Math.min(1, delta * 5.5);
+    pointerRig.rotation.y = pointer.x * 0.14;
+    pointerRig.rotation.x = -pointer.y * 0.09;
+    pointerRig.position.y = Math.sin(time * 0.00042) * 0.035;
+    halo.rotation.z += delta * 0.025;
+    dust.rotation.y += delta * 0.006;
+    dust.rotation.x = Math.sin(time * 0.00012) * 0.018;
+    renderer.render(scene, camera);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function onPointerMove(event) {
+    if (event.pointerType === "touch") return;
+    pointer.targetX = clamp((event.clientX / window.innerWidth - 0.5) * 2, -1, 1);
+    pointer.targetY = clamp((event.clientY / window.innerHeight - 0.5) * 2, -1, 1);
+  }
+  function onPointerLeave() {
+    pointer.targetX = 0;
+    pointer.targetY = 0;
+  }
+  function onVisibility() {
+    if (document.hidden) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+    } else if (visible && !reducedMotion && !frame) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("blur", onPointerLeave);
+  document.addEventListener("visibilitychange", onVisibility);
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries.some((entry) => entry.isIntersecting);
+    if (!visible && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else if (visible && !reducedMotion && !frame && !document.hidden) {
+      frame = requestAnimationFrame(tick);
+    }
+  }, { threshold: 0 });
+  observer.observe(document.getElementById("experience"));
+
+  setStoryProgress(0);
+  renderer.render(scene, camera);
+  if (!reducedMotion) frame = requestAnimationFrame(tick);
+
+  return {
+    renderer,
+    setStoryProgress,
+    destroy() {
+      active = false;
+      if (frame) cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("blur", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      forms.forEach((form) => {
+        form.geometry.dispose();
+        form.material.dispose();
+        form.children.forEach((child) => {
+          child.geometry?.dispose();
+          child.material?.dispose();
+        });
+      });
+      materials.structure.dispose();
+      materials.flow.dispose();
+      materials.expression.dispose();
+      halo.geometry.dispose();
+      halo.material.dispose();
+      dustGeometry.dispose();
+      dustMaterial.dispose();
+      envTexture.dispose();
+      renderer.dispose();
+    }
+  };
+}
