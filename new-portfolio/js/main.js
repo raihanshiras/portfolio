@@ -1,10 +1,9 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hero = document.querySelector(".hero");
-const art = document.querySelector(".hero-art");
 const canvas = document.querySelector(".particle-field");
 
-// Accessible project filtering. All 18 cards are present in the HTML first,
-// so the portfolio remains useful when JavaScript is unavailable.
+// Keep the project catalogue available in the source HTML first. Filtering is
+// an enhancement, not a prerequisite for reading the portfolio.
 const projectCards = Array.from(document.querySelectorAll(".project-card"));
 const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
 const projectCount = document.getElementById("projectCount");
@@ -26,13 +25,12 @@ function setProjectFilter(filter) {
     projectCount.textContent = "Showing " + visible + " " + noun;
   }
 }
-
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => setProjectFilter(button.dataset.filter || "all"));
 });
 if (projectCards.length) setProjectFilter("all");
 
-// Canvas ambience: capped particle count and pixel ratio to keep the hero light.
+// Lightweight atmosphere only runs while the document is visible.
 if (canvas && hero && !reduceMotion) {
   const context = canvas.getContext("2d", { alpha: true });
   if (context) {
@@ -40,30 +38,30 @@ if (canvas && hero && !reduceMotion) {
     let height = 0;
     let particles = [];
     let frame = 0;
-    let isRunning = false;
+    let running = false;
     const pointer = { x: -1000, y: -1000 };
 
-    function resize() {
+    function resizeParticles() {
       const bounds = hero.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.35);
       width = bounds.width;
       height = bounds.height;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.min(95, Math.floor((width * height) / 11500));
+      const count = Math.min(85, Math.floor((width * height) / 13000));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 1.25 + .25,
-        speed: Math.random() * .18 + .035,
-        alpha: Math.random() * .42 + .12
+        radius: Math.random() * 1.15 + 0.25,
+        speed: Math.random() * 0.16 + 0.035,
+        alpha: Math.random() * 0.34 + 0.1
       }));
     }
 
-    function draw() {
-      if (document.hidden || isRunning) return;
-      isRunning = true;
+    function drawParticles() {
+      if (document.hidden || running) return;
+      running = true;
       context.clearRect(0, 0, width, height);
       particles.forEach((particle) => {
         particle.y -= particle.speed;
@@ -74,17 +72,17 @@ if (canvas && hero && !reduceMotion) {
         const dx = particle.x - pointer.x;
         const dy = particle.y - pointer.y;
         const distance = Math.hypot(dx, dy);
-        const push = distance < 115 ? (115 - distance) / 115 : 0;
-        const x = particle.x + (distance ? dx / distance : 0) * push * 13;
-        const y = particle.y + (distance ? dy / distance : 0) * push * 13;
+        const push = distance < 110 ? (110 - distance) / 110 : 0;
+        const x = particle.x + (distance ? dx / distance : 0) * push * 11;
+        const y = particle.y + (distance ? dy / distance : 0) * push * 11;
         context.beginPath();
         context.arc(x, y, particle.radius, 0, Math.PI * 2);
         context.fillStyle = "rgba(211, 244, 163, " + particle.alpha + ")";
         context.fill();
       });
       frame = requestAnimationFrame(() => {
-        isRunning = false;
-        draw();
+        running = false;
+        drawParticles();
       });
     }
 
@@ -97,40 +95,22 @@ if (canvas && hero && !reduceMotion) {
       pointer.x = -1000;
       pointer.y = -1000;
     }, { passive: true });
-    window.addEventListener("resize", resize, { passive: true });
-    resize();
-    draw();
+    window.addEventListener("resize", resizeParticles, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         cancelAnimationFrame(frame);
-        isRunning = false;
+        running = false;
       } else {
-        draw();
+        drawParticles();
       }
     });
+    resizeParticles();
+    drawParticles();
   }
 }
 
-if (hero && art && !reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  let pointerFrame = 0;
-  hero.addEventListener("pointermove", (event) => {
-    const bounds = hero.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - .5;
-    const y = (event.clientY - bounds.top) / bounds.height - .5;
-    cancelAnimationFrame(pointerFrame);
-    pointerFrame = requestAnimationFrame(() => {
-      art.style.transform = "translate3d(" + (x * -10) + "px, " + (y * -10) + "px, 0) rotateY(" + (x * 3) + "deg) rotateX(" + (y * -3) + "deg)";
-    });
-  }, { passive: true });
-  hero.addEventListener("pointerleave", () => {
-    art.style.transform = "translate3d(0,0,0) rotateY(0) rotateX(0)";
-  }, { passive: true });
-}
-
-// Story chapters use native details/summary, so expanded content is accessible
-// and remains readable even if this script does not run.
-const storyDetails = Array.from(document.querySelectorAll(".story-chapter"));
-storyDetails.forEach((details) => {
+// Native details/summary keeps all chapter copy accessible without JavaScript.
+document.querySelectorAll(".story-chapter").forEach((details) => {
   details.addEventListener("toggle", () => {
     if (!details.open || reduceMotion) return;
     const body = details.querySelector(".chapter-body");
@@ -140,6 +120,7 @@ storyDetails.forEach((details) => {
   });
 });
 
+// Reveal meaningful page content without hiding it when observers are absent.
 const revealTargets = document.querySelectorAll(
   ".section-rail, .statement-content, .story-heading, .story-chapter, .stack-heading, .stack-card, .work-heading, .work-card, .contact-content"
 );
@@ -152,6 +133,41 @@ if ("IntersectionObserver" in window && !reduceMotion) {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: .12, rootMargin: "0px 0px -5% 0px" });
+  }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
   revealTargets.forEach((element) => observer.observe(element));
 }
+
+async function bootTriad() {
+  if (reduceMotion) return;
+  try {
+    const { createExperience } = await import("./scene/scene.js");
+    const experience = await createExperience();
+    document.documentElement.classList.add("scene-is-live");
+
+    try {
+      const [{ bindScrollStory }, { bindPointerMotion }] = await Promise.all([
+        import("./animation/scroll-story.js"),
+        import("./animation/pointer-motion.js")
+      ]);
+      bindScrollStory(experience);
+      bindPointerMotion(experience);
+    } catch (motionError) {
+      console.error("Triad motion modules could not be started.", motionError);
+    }
+  } catch (error) {
+    // CSS/SVG fallbacks remain visible if WebGL or a remote module is unavailable.
+    console.warn("The 3D experience is using its static fallback.", error);
+  }
+}
+
+// Render the page first. The Three.js payload is fetched at idle, after the
+// static hero and readable content are already on screen.
+function scheduleTriad() {
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => { void bootTriad(); }, { timeout: 1800 });
+  } else {
+    window.setTimeout(() => { void bootTriad(); }, 420);
+  }
+}
+if (document.readyState === "complete") scheduleTriad();
+else window.addEventListener("load", scheduleTriad, { once: true });
