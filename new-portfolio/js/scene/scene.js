@@ -228,6 +228,7 @@ export async function createExperience() {
   }, { threshold: 0 });
   observer.observe(document.getElementById("experience"));
 
+  resize();
   setStoryProgress(0);
   renderer.render(scene, camera);
   if (!reducedMotion) frame = requestAnimationFrame(tick);
