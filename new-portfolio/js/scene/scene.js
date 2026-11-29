@@ -10,20 +10,26 @@ const smooth = (a, b, value) => {
   return t * t * (3 - 2 * t);
 };
 
-const cameraStops = [
-  { x: 0.15, y: 0.02, z: 9.6, lookX: 0.16, lookY: 0.02, scale: 1.0, rotation: -0.12 },
-  { x: -0.35, y: 0.16, z: 8.5, lookX: 0.10, lookY: 0.02, scale: 1.06, rotation: 0.48 },
-  { x: 0.62, y: -0.04, z: 8.25, lookX: 0.10, lookY: 0.0, scale: 1.10, rotation: 1.28 },
-  { x: 0.92, y: 0.12, z: 8.65, lookX: 0.08, lookY: 0.02, scale: 1.12, rotation: 2.15 },
-  { x: 0.30, y: 0.02, z: 10.1, lookX: 0.12, lookY: 0.0, scale: 0.98, rotation: Math.PI * 2 }
+const cameraStops=[
+{x:.15,y:.05,z:9.8,lookX:.18,lookY:.02,scale:.94,rotation:-.10,tilt:.04},
+{x:-.85,y:.34,z:7.2,lookX:-.45,lookY:.16,scale:1.22,rotation:.52,tilt:-.18},
+{x:.92,y:-.32,z:6.6,lookX:.38,lookY:-.08,scale:1.28,rotation:1.78,tilt:.22},
+{x:.12,y:.72,z:7,lookX:.10,lookY:.28,scale:1.30,rotation:3.10,tilt:-.24},
+{x:.28,y:.02,z:10.4,lookX:.12,lookY:.02,scale:.98,rotation:Math.PI*2,tilt:0}
 ];
-
-const formStops = [
-  [[-0.48, 0.16, 0.36], [0.48, -0.16, -0.28], [0.02, 0.22, 0.48]],
-  [[-0.66, 0.10, 0.82], [0.45, -0.18, -0.30], [0.04, 0.18, 0.20]],
-  [[-0.42, 0.18, 0.28], [0.64, -0.10, 0.78], [-0.04, 0.18, 0.12]],
-  [[-0.46, 0.16, 0.20], [0.44, -0.10, 0.18], [0.22, 0.28, 0.88]],
-  [[-0.35, 0.12, 0.18], [0.34, -0.12, -0.12], [0.02, 0.12, 0.36]]
+const formStops=[
+[[-.35,.04,.32],[.28,-.08,-.16],[.02,.12,.42]],
+[[-1.12,.02,.82],[.52,-.18,-.42],[1.02,-.18,.18]],
+[[-.94,.04,.18],[.98,-.04,.88],[.18,-.08,-.58]],
+[[-.68,.12,-.28],[.22,-.22,-.62],[1.02,.48,.92]],
+[[-.35,.04,.32],[.28,-.08,-.16],[.02,.12,.42]]
+];
+const formRotations=[
+[[.08,.18,-.18],[-.32,.82,.16],[.48,-.64,.54]],
+[[.02,-.42,-.36],[.22,1.42,.62],[-.54,.22,1.18]],
+[[.38,.48,-.82],[-.62,2.18,.28],[.92,-1.22,.42]],
+[[-.22,1.14,.42],[.48,2.86,-.42],[.18,-2.04,1.42]],
+[[.08,.18,-.18],[-.32,.82,.16],[.48,-.64,.54]]
 ];
 
 export async function createExperience() {
@@ -100,14 +106,14 @@ export async function createExperience() {
   const forms = createTriadForms(THREE, materials);
   forms.forEach((form) => sculpture.add(form));
   storyRig.position.set(isMobile ? 0.2 : 1.28, isMobile ? -0.12 : 0.05, 0);
-  sculpture.scale.setScalar(isMobile ? 0.78 : 1.0);
+  sculpture.scale.setScalar(isMobile ? 0.68 : 1.0);
 
   const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(2.25, 0.008, 6, 240),
+    new THREE.TorusGeometry(2.65, 0.004, 6, 240),
     new THREE.MeshBasicMaterial({ color: "#b7d68b", transparent: true, opacity: 0.16 })
   );
   halo.rotation.set(1.18, 0.32, -0.4);
-  halo.position.z = -0.75;
+  halo.position.z = -1.25;
   sculpture.add(halo);
 
   const dustCount = isMobile ? 95 : 170;
@@ -152,7 +158,8 @@ export async function createExperience() {
     );
     camera.lookAt(lerp(from.lookX, to.lookX, t), lerp(from.lookY, to.lookY, t), 0);
     storyRig.rotation.y = lerp(from.rotation, to.rotation, t);
-    sculpture.scale.setScalar(lerp(from.scale, to.scale, t) * (isMobile ? 0.78 : 1));
+    storyRig.rotation.x = lerp(from.tilt, to.tilt, t);
+    sculpture.scale.setScalar(lerp(from.scale, to.scale, t) * (isMobile ? 0.68 : 1));
     const narrativePosition = progress * 4;
     focusLights.forEach((light, lightIndex) => {
       const focus = clamp(1 - Math.abs(narrativePosition - (lightIndex + 1)), 0, 1);
@@ -165,11 +172,9 @@ export async function createExperience() {
     forms.forEach((form, formIndex) => {
       const a = formStops[index][formIndex];
       const b = formStops[index + 1][formIndex];
-      form.position.set(
-        lerp(a[0], b[0], t),
-        lerp(a[1], b[1], t),
-        lerp(a[2], b[2], t)
-      );
+      form.position.set(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t));
+      const ra=formRotations[index][formIndex], rb=formRotations[index+1][formIndex];
+      form.rotation.set(lerp(ra[0],rb[0],t),lerp(ra[1],rb[1],t),lerp(ra[2],rb[2],t));
     });
   }
 
@@ -179,7 +184,7 @@ export async function createExperience() {
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia("(max-width: 700px)").matches ? 1.15 : 1.5));
     camera.aspect = width / height;
-    camera.fov = width < 700 ? 43 : 36;
+    camera.fov = width < 700 ? 43 : 34;
     camera.updateProjectionMatrix();
     isMobile = width < 700;
     storyRig.position.x = isMobile ? 0.15 : 1.28;
