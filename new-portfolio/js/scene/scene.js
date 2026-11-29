@@ -37,7 +37,7 @@ export async function createExperience() {
     antialias: true,
     powerPreference: "high-performance"
   });
-  const isMobile = window.matchMedia("(max-width: 700px)").matches;
+  let isMobile = window.matchMedia("(max-width: 700px)").matches;
   const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5);
   renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -61,7 +61,7 @@ export async function createExperience() {
 
   scene.add(new THREE.HemisphereLight("#dcebd1", "#141a11", 1.05));
 
-  const key = new THREE.AreaLight ? new THREE.AreaLight("#efffe0", 32, 4, 4) : new THREE.PointLight("#efffe0", 42, 18);
+  const key = new THREE.PointLight("#efffe0", 38, 18);
   key.position.set(1.8, 3.2, 5.5);
   scene.add(key);
   const rim = new THREE.PointLight("#c7f58b", 24, 16);
@@ -97,12 +97,10 @@ export async function createExperience() {
 
   const dustCount = isMobile ? 95 : 170;
   const dustPositions = new Float32Array(dustCount * 3);
-  const dustSizes = new Float32Array(dustCount);
   for (let i = 0; i < dustCount; i += 1) {
     dustPositions[i * 3] = (Math.random() - 0.5) * 12;
     dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 8;
     dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 5 - 2;
-    dustSizes[i] = Math.random() * 1.2 + 0.3;
   }
   const dustGeometry = new THREE.BufferGeometry();
   dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
@@ -160,9 +158,9 @@ export async function createExperience() {
     camera.aspect = width / height;
     camera.fov = width < 700 ? 43 : 36;
     camera.updateProjectionMatrix();
-    const mobileNow = width < 700;
-    sculpture.scale.setScalar(mobileNow ? 0.78 : 1);
-    storyRig.position.x = mobileNow ? 0.15 : 1.28;
+    isMobile = width < 700;
+    storyRig.position.x = isMobile ? 0.15 : 1.28;
+    setStoryProgress(progress);
   }
 
   function tick(time) {
@@ -184,15 +182,6 @@ export async function createExperience() {
     frame = requestAnimationFrame(tick);
   }
 
-  function onPointerMove(event) {
-    if (event.pointerType === "touch") return;
-    pointer.targetX = clamp((event.clientX / window.innerWidth - 0.5) * 2, -1, 1);
-    pointer.targetY = clamp((event.clientY / window.innerHeight - 0.5) * 2, -1, 1);
-  }
-  function onPointerLeave() {
-    pointer.targetX = 0;
-    pointer.targetY = 0;
-  }
   function onVisibility() {
     if (document.hidden) {
       if (frame) cancelAnimationFrame(frame);
@@ -204,8 +193,6 @@ export async function createExperience() {
   }
 
   window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("blur", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
   const observer = new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
@@ -225,13 +212,15 @@ export async function createExperience() {
   return {
     renderer,
     setStoryProgress,
+    setPointer(x, y) {
+      pointer.targetX = clamp(x, -1, 1);
+      pointer.targetY = clamp(y, -1, 1);
+    },
     destroy() {
       active = false;
       if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       forms.forEach((form) => {
         form.geometry.dispose();
