@@ -61,18 +61,28 @@ export async function createExperience() {
 
   scene.add(new THREE.HemisphereLight("#dcebd1", "#141a11", 1.05));
 
-  const key = new THREE.PointLight("#efffe0", 38, 18);
+  const key = new THREE.PointLight("#efffe0", 31, 18);
   key.position.set(1.8, 3.2, 5.5);
   scene.add(key);
-  const rim = new THREE.PointLight("#c7f58b", 24, 16);
+  const rim = new THREE.PointLight("#c7f58b", 18, 16);
   rim.position.set(-4.2, 1.4, -2.7);
   scene.add(rim);
-  const fill = new THREE.PointLight("#dbe7d3", 13, 18);
+  const fill = new THREE.PointLight("#dbe7d3", 9, 18);
   fill.position.set(4.3, -2.8, 3.2);
   scene.add(fill);
   const lowAccent = new THREE.PointLight("#8fae68", 8, 12);
   lowAccent.position.set(-1.2, -3.3, 1.5);
   scene.add(lowAccent);
+
+  const focusLights = [
+    new THREE.PointLight("#d8f6ac", 4, 8),
+    new THREE.PointLight("#e6f0df", 4, 8),
+    new THREE.PointLight("#b8e68b", 4, 8)
+  ];
+  focusLights[0].position.set(-1.8, 1.8, 2.8);
+  focusLights[1].position.set(1.6, 1.7, 2.6);
+  focusLights[2].position.set(0.1, -2.0, 2.8);
+  focusLights.forEach((light) => scene.add(light));
 
   const storyRig = new THREE.Group();
   const pointerRig = new THREE.Group();
@@ -143,6 +153,14 @@ export async function createExperience() {
     camera.lookAt(lerp(from.lookX, to.lookX, t), lerp(from.lookY, to.lookY, t), 0);
     storyRig.rotation.y = lerp(from.rotation, to.rotation, t);
     sculpture.scale.setScalar(lerp(from.scale, to.scale, t) * (isMobile ? 0.78 : 1));
+    const narrativePosition = progress * 4;
+    focusLights.forEach((light, lightIndex) => {
+      const focus = clamp(1 - Math.abs(narrativePosition - (lightIndex + 1)), 0, 1);
+      const unityLift = smooth(3.65, 4, narrativePosition) * 0.48;
+      light.intensity = 4 + focus * 17 + unityLift * 9;
+    });
+    key.position.x = lerp(2.2, -1.8, progress);
+    rim.position.x = lerp(-4.2, 3.2, progress);
 
     forms.forEach((form, formIndex) => {
       const a = formStops[index][formIndex];
