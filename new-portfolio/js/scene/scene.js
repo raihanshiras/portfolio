@@ -76,9 +76,14 @@ export async function createExperience() {
 
   const storyRig = new THREE.Group();
   const pointerRig = new THREE.Group();
+  const introRig = new THREE.Group();
   const sculpture = new THREE.Group();
   storyRig.add(pointerRig);
-  pointerRig.add(sculpture);
+  pointerRig.add(introRig);
+  introRig.add(sculpture);
+  introRig.scale.setScalar(0.82);
+  introRig.position.y = 0.22;
+  introRig.rotation.set(-0.12, -0.28, -0.06);
   scene.add(storyRig);
 
   const materials = createTriadMaterials();
@@ -211,6 +216,7 @@ export async function createExperience() {
 
   return {
     renderer,
+    introRig,
     setStoryProgress,
     setPointer(x, y) {
       pointer.targetX = clamp(x, -1, 1);
