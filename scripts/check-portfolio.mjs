@@ -12,6 +12,12 @@ const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) throw new Error("Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 
 const idSet = new Set(ids);
+const stackCards = [...html.matchAll(/<article class="rig-card"/g)];
+if (stackCards.length !== 12) throw new Error("Expected exactly 12 cards in the technology helix.");
+const stackPagers = [...html.matchAll(/data-rig-go="/g)];
+if (stackPagers.length !== 12) throw new Error("Every technology card must have a matching navigation marker.");
+if (!html.includes('data-rig-helix') || !html.includes('id="stackStage"')) throw new Error("The scroll-driven technology helix hooks are missing.");
+
 const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
   .map((match) => match[1])
   .filter((id) => !idSet.has(id));
