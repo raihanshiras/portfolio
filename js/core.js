@@ -355,6 +355,7 @@
 (function () {
   const nav = document.getElementById('floatingNav');
   if (!nav) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let navTicking = false;
   window.addEventListener('scroll', () => {
@@ -372,7 +373,7 @@
       const targetEl = document.getElementById(targetId);
       if (!targetEl) return;
       e.preventDefault();
-      targetEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     });
   });
 })();
