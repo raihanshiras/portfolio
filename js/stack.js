@@ -48,6 +48,7 @@
     cards.forEach((card, index) => {
       const isActive = index === active;
       card.classList.toggle("is-active", isActive);
+      card.classList.toggle("is-flipped", isActive && flipped);
       card.setAttribute("aria-hidden", isActive ? "false" : "true");
       card.querySelectorAll(".rig-front button").forEach((button) => { button.tabIndex = isActive && !flipped ? 0 : -1; });
       card.querySelectorAll(".rig-back button").forEach((button) => { button.tabIndex = isActive && flipped ? 0 : -1; });
