@@ -56,7 +56,7 @@ if (!stackSource.includes('window.addEventListener("scroll", updateFromScroll') 
     stackSource.includes('!window.gsap') || stackSource.includes('reducedMq.matches ||')) {
   throw new Error("The technology helix must use native scroll and remain initialized under reduced motion and without GSAP.");
 }
-if (!stackSource.includes('card.classList.toggle("is-flipped", isActive && flipped)')) {
+if (!stackSource.includes('card.classList.toggle("is-flipped", selected && flipped)')) {
   throw new Error("The active technology card must reflect its flip state in the UI.");
 }
 const coreSource = readFileSync(join(jsDir, "core.js"), "utf8");
