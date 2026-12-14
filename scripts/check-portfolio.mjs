@@ -49,6 +49,19 @@ for (const file of scriptFiles) {
   if (result.status !== 0) throw new Error("JavaScript syntax error in " + file + ":\n" + result.stderr);
 }
 
+const stackSource = readFileSync(join(jsDir, "stack.js"), "utf8");
+if (!stackSource.includes('trigger: rig') || !stackSource.includes('start: "top top"') ||
+    !stackSource.includes("pin: rig")) {
+  throw new Error("The technology helix must pin the complete rig while its scroll sequence runs.");
+}
+const coreSource = readFileSync(join(jsDir, "core.js"), "utf8");
+const navStart = coreSource.indexOf("SCRIPT 1b — FLOATING NAV");
+const navSource = navStart >= 0 ? coreSource.slice(navStart) : "";
+if (!navSource.includes("const reducedMotion = window.matchMedia") ||
+    !navSource.includes("behavior: reducedMotion ? 'auto' : 'smooth'")) {
+  throw new Error("Floating navigation must respect the reduced-motion preference in its own scope.");
+}
+
 const cssFile = join(root, "css", "styles.css");
 if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
 const cssSource = readFileSync(cssFile, "utf8");
