@@ -181,9 +181,9 @@
 
   scrollTrigger = ScrollTrigger.create({
     trigger: rig,
-    start: "top 56%",
+    start: "top top",
     end: () => "+=" + ((n - 1) * SPACING),
-    pin: stage,
+    pin: rig,
     pinSpacing: true,
     anticipatePin: 1,
     invalidateOnRefresh: true,
