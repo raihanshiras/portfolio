@@ -1,8 +1,9 @@
 /* WORKS — two independent showcases.
    Projects render first and are fully usable on their own (native horizontal
    scrolling). On screens of at least 768 x 560 with GSAP available, each
-   section gets its own ScrollTrigger pin and scroll-scrubbed timeline. With
-   "reduce motion" on, that only happens after the visitor opts in. */
+   section automatically gets its own ScrollTrigger pin and scroll-scrubbed
+   timeline. This runs regardless of the "reduce motion" system setting, by
+   the site owner's choice. */
 (function () {
   const websiteProjects = [
     { title: "Ehtaram Events", category: "Event Management", meta: "Premium event showcase", image: "assets/optimized/projects/project images/website_image_1.webp", ratio: "2880 / 1568", originalImage: "assets/projects/project images/website_image_1.jpeg", url: "https://www.ehtaramevents.com/" },
@@ -101,7 +102,7 @@
     });
   }).filter(Boolean);
 
-  // Native-scroll progress (touch, reduced motion, no GSAP).
+  // Native-scroll progress (small screens, no GSAP).
   chapters.forEach(function (chapter) {
     let queued = false;
     chapter.viewport.addEventListener("scroll", function () {
@@ -264,98 +265,83 @@
     };
   }
 
-  /* ---- Motion preference -------------------------------------------------
-     The system setting is the default. A visitor with "reduce motion" on can
-     opt in with a button; the choice is remembered and can be undone. */
-  const STORAGE_KEY = "showcase-cinematic-motion";
-  const SIZE_QUERY = "(min-width: 768px) and (min-height: 560px)";
-  const sizeMedia = window.matchMedia(SIZE_QUERY);
-  const reduceMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let optedIn = false;
-  try { optedIn = window.localStorage.getItem(STORAGE_KEY) === "on"; } catch (error) { /* storage blocked */ }
-
-  const toggles = chapters.map(function (chapter) {
-    const button = element("button", "showcase-motion");
-    button.type = "button";
-    button.addEventListener("click", function () {
-      optedIn = !optedIn;
-      try { window.localStorage.setItem(STORAGE_KEY, optedIn ? "on" : "off"); } catch (error) { /* storage blocked */ }
-      rebuild();
-      // Page height just changed; keep the visitor on the same chapter.
-      chapter.section.scrollIntoView({ behavior: "auto", block: "start" });
-      ScrollTrigger.update();
-      button.focus({ preventScroll: true });
-    });
-    chapter.head.after(button);
-    return button;
+  /* ---- Navigation --------------------------------------------------------
+     Pins and late-loading images can move a target while the page is scrolling
+     to it. After a jump to these sections, re-aim until it has arrived. Any
+     input from the visitor cancels this. */
+  let settleTimer = null;
+  function stopSettling() { window.clearInterval(settleTimer); }
+  function settle(target) {
+    stopSettling();
+    let lastY = -1;
+    let ticks = 0;
+    settleTimer = window.setInterval(function () {
+      if (++ticks > 40) return stopSettling();
+      if (document.body.classList.contains("loading")) return;
+      const y = Math.round(window.scrollY);
+      const moving = y !== lastY;
+      lastY = y;
+      if (moving) return;
+      const top = target.getBoundingClientRect().top;
+      const atEnd = y >= document.documentElement.scrollHeight - window.innerHeight - 2;
+      if (Math.abs(top) <= 2 || (top > 0 && atEnd)) return stopSettling();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 200);
+  }
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (type) {
+    window.addEventListener(type, stopSettling, { passive: true });
   });
-
-  // The button is only offered where it would change something.
-  function syncToggles() {
-    toggles.forEach(function (button) {
-      button.hidden = !(reduceMedia.matches && sizeMedia.matches);
-      button.textContent = optedIn ? "Turn off cinematic motion" : "Enable cinematic motion";
+  const targets = ["#projects", "#contact"];
+  targets.forEach(function (hash) {
+    document.querySelectorAll('a[href="' + hash + '"]').forEach(function (link) {
+      link.addEventListener("click", function () { settle(document.querySelector(hash)); });
     });
-  }
+  });
+  if (targets.indexOf(window.location.hash) !== -1) settle(document.querySelector(window.location.hash));
 
-  // matchMedia tears down and rebuilds when the size or motion setting changes.
-  let media = null;
-  function build() {
-    media = gsap.matchMedia();
-    media.add({
-      always: "all",
-      roomy: SIZE_QUERY,
-      reduce: "(prefers-reduced-motion: reduce)",
-      finePointer: "(hover: hover) and (pointer: fine)"
-    }, function (context) {
-      const is = context.conditions;
-      syncToggles();
-      if (!is.roomy || (is.reduce && !optedIn)) return;
+  // matchMedia builds when the screen is large enough, and reverts every pin,
+  // timeline and listener when it no longer is, so nothing is ever duplicated.
+  gsap.matchMedia().add({
+    roomy: "(min-width: 768px) and (min-height: 560px)",
+    finePointer: "(hover: hover) and (pointer: fine)"
+  }, function (context) {
+    if (!context.conditions.roomy) return;
 
-      const cleanups = chapters.map(function (chapter) {
-        return enhance(chapter, is.finePointer);
-      });
-      // Rebuilt pins must be measured before the triggers further down the page.
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-
-      // Content above (story disclosures, skills rail) changes page height.
-      let timer = null;
-      let lastHeight = document.body.offsetHeight;
-      const observer = new ResizeObserver(function () {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () {
-          if (Math.abs(document.body.offsetHeight - lastHeight) < 2) return;
-          ScrollTrigger.refresh();
-          lastHeight = document.body.offsetHeight;
-        }, 200);
-      });
-      observer.observe(document.body);
-      let alive = true;
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () { if (alive) ScrollTrigger.refresh(); });
-      }
-
-      return function () {
-        alive = false;
-        window.clearTimeout(timer);
-        observer.disconnect();
-        cleanups.forEach(function (cleanup) { cleanup(); });
-      };
+    const cleanups = chapters.map(function (chapter) {
+      return enhance(chapter, context.conditions.finePointer);
     });
-  }
-
-  function rebuild() {
-    media.revert();
-    build();
+    // Rebuilt pins must be measured before the triggers further down the page.
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
-  }
 
-  // Also covers changes that leave no GSAP query matching differently.
-  [sizeMedia, reduceMedia].forEach(function (query) {
-    query.addEventListener("change", syncToggles);
+    // Content above (story disclosures, skills rail, late images) changes page height.
+    let timer = null;
+    let alive = true;
+    let lastHeight = document.body.offsetHeight;
+    const observer = new ResizeObserver(function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refreshWhenIdle, 200);
+    });
+    // A refresh cancels a smooth scroll in progress, so wait until it ends.
+    function refreshWhenIdle() {
+      if (ScrollTrigger.isScrolling()) {
+        timer = window.setTimeout(refreshWhenIdle, 200);
+        return;
+      }
+      if (Math.abs(document.body.offsetHeight - lastHeight) < 2) return;
+      ScrollTrigger.refresh();
+      lastHeight = document.body.offsetHeight;
+    }
+    observer.observe(document.body);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (alive) ScrollTrigger.refresh(); });
+    }
+
+    return function () {
+      alive = false;
+      window.clearTimeout(timer);
+      observer.disconnect();
+      cleanups.forEach(function (cleanup) { cleanup(); });
+    };
   });
-  syncToggles();
-  build();
 })();
