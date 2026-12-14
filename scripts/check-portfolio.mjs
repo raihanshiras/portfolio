@@ -12,6 +12,12 @@ const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) throw new Error("Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 
 const idSet = new Set(ids);
+const stackCards = [...html.matchAll(/<article class="rig-card"/g)];
+if (stackCards.length !== 12) throw new Error("Expected exactly 12 cards in the technology helix.");
+const stackPagers = [...html.matchAll(/data-rig-go="/g)];
+if (stackPagers.length !== 12) throw new Error("Every technology card must have a matching navigation marker.");
+if (!html.includes('data-rig-helix') || !html.includes('id="stackStage"')) throw new Error("The scroll-driven technology helix hooks are missing.");
+
 const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
   .map((match) => match[1])
   .filter((id) => !idSet.has(id));
@@ -41,6 +47,22 @@ for (const file of scriptFiles) {
   if (!existsSync(full)) throw new Error("Missing script: js/" + file);
   const result = spawnSync(process.execPath, ["--check", full], { encoding: "utf8" });
   if (result.status !== 0) throw new Error("JavaScript syntax error in " + file + ":\n" + result.stderr);
+}
+
+const stackSource = readFileSync(join(jsDir, "stack.js"), "utf8");
+if (!stackSource.includes('trigger: rig') || !stackSource.includes('start: "top top"') ||
+    !stackSource.includes("pin: rig")) {
+  throw new Error("The technology helix must pin the complete rig while its scroll sequence runs.");
+}
+if (!stackSource.includes('card.classList.toggle("is-flipped", isActive && flipped)')) {
+  throw new Error("The active technology card must reflect its flip state in the UI.");
+}
+const coreSource = readFileSync(join(jsDir, "core.js"), "utf8");
+const navStart = coreSource.indexOf("SCRIPT 1b — FLOATING NAV");
+const navSource = navStart >= 0 ? coreSource.slice(navStart) : "";
+if (!navSource.includes("const reducedMotion = window.matchMedia") ||
+    !navSource.includes("behavior: reducedMotion ? 'auto' : 'smooth'")) {
+  throw new Error("Floating navigation must respect the reduced-motion preference in its own scope.");
 }
 
 const cssFile = join(root, "css", "styles.css");

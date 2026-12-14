@@ -264,11 +264,16 @@
     );
   }
 
-  function tick() {
+  let lastFrameTime = 0;
+
+  function tick(now) {
     computeTargets();
 
-    // Smoothing factor: lower = more inertia/glide, higher = snappier.
-    const ease = prefersReduced ? 1 : 0.2;
+    // Frame-rate independent damping keeps scroll glide consistent on
+    // 60 Hz and high-refresh displays without a long easing tail.
+    const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 1 / 60;
+    lastFrameTime = now;
+    const ease = prefersReduced ? 1 : 1 - Math.exp(-dt * 9);
 
     currentTrackX = lerp(currentTrackX, targetTrackX, ease);
     currentNameOpacity = lerp(currentNameOpacity, targetNameOpacity, ease);
@@ -289,6 +294,7 @@
     if (valuesSettled()) {
       isTicking = false;
       rafId = null;
+      lastFrameTime = 0;
       return;
     }
 
@@ -349,6 +355,7 @@
 (function () {
   const nav = document.getElementById('floatingNav');
   if (!nav) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let navTicking = false;
   window.addEventListener('scroll', () => {
@@ -366,7 +373,7 @@
       const targetEl = document.getElementById(targetId);
       if (!targetEl) return;
       e.preventDefault();
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     });
   });
 })();
