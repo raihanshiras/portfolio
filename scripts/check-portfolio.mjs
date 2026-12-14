@@ -50,11 +50,13 @@ for (const file of scriptFiles) {
 }
 
 const stackSource = readFileSync(join(jsDir, "stack.js"), "utf8");
-if (!stackSource.includes('trigger: rig') || !stackSource.includes('start: "top top"') ||
-    !stackSource.includes("pin: rig")) {
-  throw new Error("The technology helix must pin the complete rig while its scroll sequence runs.");
+if (!stackSource.includes('window.addEventListener("scroll", updateFromScroll') ||
+    !stackSource.includes('prefers-reduced-motion: reduce') ||
+    !stackSource.includes('window.scrollTo({ top: y, behavior: reducedMotion.matches ? "auto" : "smooth" })') ||
+    stackSource.includes('!window.gsap') || stackSource.includes('reducedMq.matches ||')) {
+  throw new Error("The technology helix must use native scroll and remain initialized under reduced motion and without GSAP.");
 }
-if (!stackSource.includes('card.classList.toggle("is-flipped", isActive && flipped)')) {
+if (!stackSource.includes('card.classList.toggle("is-flipped", selected && flipped)')) {
   throw new Error("The active technology card must reflect its flip state in the UI.");
 }
 const coreSource = readFileSync(join(jsDir, "core.js"), "utf8");
@@ -68,6 +70,10 @@ if (!navSource.includes("const reducedMotion = window.matchMedia") ||
 const cssFile = join(root, "css", "styles.css");
 if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
 const cssSource = readFileSync(cssFile, "utf8");
+if (!cssSource.includes(".rig.is-ready .rig-stage{position:sticky") ||
+    cssSource.includes(".rig:not(.is-ready) .rig-camera,.rig:not(.is-ready) .rig-cylinder{position:static")) {
+  throw new Error("The technology helix must retain a 3D sticky layout, including its no-JavaScript fallback.");
+}
 const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
 for (const match of cssSource.matchAll(/url\(\s*["']?(assets\/[^"')]+)["']?\s*\)/g)) {
   referencedAssets.add(match[1]);
