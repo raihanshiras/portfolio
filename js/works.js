@@ -1,7 +1,8 @@
 /* WORKS — two independent showcases.
    Projects render first and are fully usable on their own (native horizontal
-   scrolling). On large screens with GSAP available and motion allowed, each
-   section gets its own pinned, scroll-scrubbed timeline. */
+   scrolling). On screens of at least 768 x 560 with GSAP available, each
+   section gets its own ScrollTrigger pin and scroll-scrubbed timeline. With
+   "reduce motion" on, that only happens after the visitor opts in. */
 (function () {
   const websiteProjects = [
     { title: "Ehtaram Events", category: "Event Management", meta: "Premium event showcase", image: "assets/optimized/projects/project images/website_image_1.webp", ratio: "2880 / 1568", originalImage: "assets/projects/project images/website_image_1.jpeg", url: "https://www.ehtaramevents.com/" },
@@ -77,9 +78,9 @@
      of horizontal travel. */
   const chapters = [
     { id: "projects", track: "webTrack", viewport: "webViewport", count: "webCount",
-      projects: websiteProjects, rotate: 24, depth: 180, dim: 0.5, drift: 0, pace: 1.15 },
+      projects: websiteProjects, rotate: 24, depth: 180, dim: 0.5, drift: 0, pace: 1.15, priority: 2 },
     { id: "creativeWorks", track: "mediaTrack", viewport: "mediaViewport", count: "creativeCount",
-      projects: creativeProjects, rotate: -14, depth: 130, dim: 0.42, drift: 34, pace: 1.3 }
+      projects: creativeProjects, rotate: -14, depth: 130, dim: 0.42, drift: 34, pace: 1.3, priority: 1 }
   ].map(function (chapter) {
     const section = document.getElementById(chapter.id);
     const track = document.getElementById(chapter.track);
@@ -131,13 +132,15 @@
     section.classList.add("is-enhanced");
     viewport.scrollLeft = 0;
 
+    const stage = section.querySelector(".showcase-stage");
+    let distance = 0;
+
     // Layout is read here only, never during scroll.
     function measure() {
       viewWidth = viewport.clientWidth;
       travel = Math.max(0, track.scrollWidth - viewWidth);
       centres = items.map(function (item) { return item.offsetLeft - track.offsetLeft + item.offsetWidth / 2; });
-      const scrub = Math.max(window.innerHeight * 1.5, travel * chapter.pace);
-      section.style.height = Math.ceil(window.innerHeight + scrub) + "px";
+      distance = Math.ceil(Math.max(window.innerHeight * 1.5, travel * chapter.pace));
     }
 
     function pose() {
@@ -162,7 +165,10 @@
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: "bottom bottom",
+        end: function () { return "+=" + distance; },
+        pin: stage,
+        anticipatePin: 1,
+        refreshPriority: chapter.priority,
         scrub: 0.8,
         invalidateOnRefresh: true,
         onToggle: function (self) { section.classList.toggle("is-active", self.isActive); },
@@ -177,7 +183,7 @@
     pose();
 
     function between(start, end) {
-      return { trigger: section, start: start, end: end, scrub: 0.6 };
+      return { trigger: section, start: start, end: end, scrub: 0.6, refreshPriority: chapter.priority };
     }
 
     // Entrances — a different gesture for each chapter.
@@ -241,6 +247,7 @@
     const preload = ScrollTrigger.create({
       trigger: section,
       start: "top 200%",
+      refreshPriority: chapter.priority,
       once: true,
       onEnter: function () {
         track.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
@@ -252,41 +259,103 @@
       cleanups.forEach(function (cleanup) { cleanup(); });
       ScrollTrigger.removeEventListener("refreshInit", measure);
       section.classList.remove("is-enhanced", "is-active");
-      section.style.removeProperty("height");
       panels.forEach(function (panel) { panel.removeAttribute("style"); });
       chapter.bar.style.removeProperty("transform");
     };
   }
 
-  // matchMedia builds and tears down everything when the viewport or motion
-  // preference changes.
-  gsap.matchMedia().add({
-    desktop: "(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)",
-    finePointer: "(hover: hover) and (pointer: fine)"
-  }, function (context) {
-    if (!context.conditions.desktop) return;
-    const cleanups = chapters.map(function (chapter) {
-      return enhance(chapter, context.conditions.finePointer);
-    });
+  /* ---- Motion preference -------------------------------------------------
+     The system setting is the default. A visitor with "reduce motion" on can
+     opt in with a button; the choice is remembered and can be undone. */
+  const STORAGE_KEY = "showcase-cinematic-motion";
+  const SIZE_QUERY = "(min-width: 768px) and (min-height: 560px)";
+  const sizeMedia = window.matchMedia(SIZE_QUERY);
+  const reduceMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let optedIn = false;
+  try { optedIn = window.localStorage.getItem(STORAGE_KEY) === "on"; } catch (error) { /* storage blocked */ }
 
-    // Content above (story disclosures, skills rail) changes page height.
-    let timer = null;
-    let lastHeight = document.body.offsetHeight;
-    const observer = new ResizeObserver(function () {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(function () {
-        if (Math.abs(document.body.offsetHeight - lastHeight) < 2) return;
-        ScrollTrigger.refresh();
-        lastHeight = document.body.offsetHeight;
-      }, 200);
+  const toggles = chapters.map(function (chapter) {
+    const button = element("button", "showcase-motion");
+    button.type = "button";
+    button.addEventListener("click", function () {
+      optedIn = !optedIn;
+      try { window.localStorage.setItem(STORAGE_KEY, optedIn ? "on" : "off"); } catch (error) { /* storage blocked */ }
+      rebuild();
+      // Page height just changed; keep the visitor on the same chapter.
+      chapter.section.scrollIntoView({ behavior: "auto", block: "start" });
+      ScrollTrigger.update();
+      button.focus({ preventScroll: true });
     });
-    observer.observe(document.body);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
-
-    return function () {
-      window.clearTimeout(timer);
-      observer.disconnect();
-      cleanups.forEach(function (cleanup) { cleanup(); });
-    };
+    chapter.head.after(button);
+    return button;
   });
+
+  // The button is only offered where it would change something.
+  function syncToggles() {
+    toggles.forEach(function (button) {
+      button.hidden = !(reduceMedia.matches && sizeMedia.matches);
+      button.textContent = optedIn ? "Turn off cinematic motion" : "Enable cinematic motion";
+    });
+  }
+
+  // matchMedia tears down and rebuilds when the size or motion setting changes.
+  let media = null;
+  function build() {
+    media = gsap.matchMedia();
+    media.add({
+      always: "all",
+      roomy: SIZE_QUERY,
+      reduce: "(prefers-reduced-motion: reduce)",
+      finePointer: "(hover: hover) and (pointer: fine)"
+    }, function (context) {
+      const is = context.conditions;
+      syncToggles();
+      if (!is.roomy || (is.reduce && !optedIn)) return;
+
+      const cleanups = chapters.map(function (chapter) {
+        return enhance(chapter, is.finePointer);
+      });
+      // Rebuilt pins must be measured before the triggers further down the page.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+
+      // Content above (story disclosures, skills rail) changes page height.
+      let timer = null;
+      let lastHeight = document.body.offsetHeight;
+      const observer = new ResizeObserver(function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          if (Math.abs(document.body.offsetHeight - lastHeight) < 2) return;
+          ScrollTrigger.refresh();
+          lastHeight = document.body.offsetHeight;
+        }, 200);
+      });
+      observer.observe(document.body);
+      let alive = true;
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { if (alive) ScrollTrigger.refresh(); });
+      }
+
+      return function () {
+        alive = false;
+        window.clearTimeout(timer);
+        observer.disconnect();
+        cleanups.forEach(function (cleanup) { cleanup(); });
+      };
+    });
+  }
+
+  function rebuild() {
+    media.revert();
+    build();
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }
+
+  // Also covers changes that leave no GSAP query matching differently.
+  [sizeMedia, reduceMedia].forEach(function (query) {
+    query.addEventListener("change", syncToggles);
+  });
+  syncToggles();
+  build();
 })();
