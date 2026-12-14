@@ -54,6 +54,9 @@ if (!stackSource.includes('trigger: rig') || !stackSource.includes('start: "top 
     !stackSource.includes("pin: rig")) {
   throw new Error("The technology helix must pin the complete rig while its scroll sequence runs.");
 }
+if (!stackSource.includes('card.classList.toggle("is-flipped", isActive && flipped)')) {
+  throw new Error("The active technology card must reflect its flip state in the UI.");
+}
 const coreSource = readFileSync(join(jsDir, "core.js"), "utf8");
 const navStart = coreSource.indexOf("SCRIPT 1b — FLOATING NAV");
 const navSource = navStart >= 0 ? coreSource.slice(navStart) : "";
