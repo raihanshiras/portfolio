@@ -20,7 +20,8 @@ if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Se
 const requiredIds = [
   "hero", "editorialStory", "stack", "projects", "worksHeader",
   "worksGallery", "webViewport", "webTrack", "mediaViewport",
-  "mediaTrack", "contact"
+  "mediaTrack", "webCount", "creativeWorks", "creativeHeader",
+  "creativeGallery", "creativeCount", "contact", "stackRig", "stackStage"
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 if (missingIds.length) throw new Error("Required elements missing: " + missingIds.join(", "));
@@ -32,7 +33,7 @@ const localRefs = [
 const jsDir = join(root, "js");
 const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
-  "stack.js", "optimized-assets.js"
+  "stack.js", "theme-flow.js", "optimized-assets.js"
 ];
 const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {
@@ -64,6 +65,10 @@ for (const file of scriptFiles) {
     referencedAssets.add(match[1]);
   }
 }
+const worksSource = readFileSync(join(jsDir, "works.js"), "utf8");
+for (const match of worksSource.matchAll(/(?:image|originalImage):\s*"(assets\/[^"]+)"/g)) {
+  referencedAssets.add(match[1]);
+}
 for (const asset of referencedAssets) {
   const full = resolve(root, asset);
   if (!existsSync(full)) throw new Error("Missing asset: " + asset);
@@ -76,6 +81,15 @@ if (html.includes('class="story-metrics"') || html.includes('data-count=')) thro
 if ((html.match(/class="story-disclosure"/g) || []).length !== 3) throw new Error("All three optional story disclosures must be present.");
 if (html.includes("<style>")) throw new Error("Inline CSS remains; expected css/styles.css.");
 if (/<script>\s*[\s\S]*?<\/script>/i.test(html)) throw new Error("Inline JavaScript remains; expected external JS modules.");
+
+const showcases = [...html.matchAll(/<section class="showcase [\s\S]*?<\/section>/g)].map((match) => match[0]);
+if (showcases.length !== 2 || showcases.some((block) => (block.match(/<section/g) || []).length !== 1)) {
+  throw new Error("Expected two independent, non-nested showcase sections.");
+}
+if (!showcases[0].includes('id="projects"') || !showcases[0].includes('id="webTrack"') ||
+    !showcases[1].includes('id="creativeWorks"') || !showcases[1].includes('id="mediaTrack"')) {
+  throw new Error("Each showcase must own its ID and gallery track.");
+}
 
 console.log("Portfolio checks passed.");
 console.log("Validated " + ids.length + " unique IDs, " + referencedAssets.size + " referenced assets, and " + scriptFiles.length + " JavaScript files.");
