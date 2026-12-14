@@ -63,6 +63,13 @@
 
 <a href="#hero" class="skip-link">Skip to content</a>
 
+<!-- THEME SURFACE — fixed, non-interactive backdrop driven by js/theme-flow.js
+     (cream -> charcoal -> white). Sits behind all content. -->
+<div class="theme-surface" id="themeSurface" aria-hidden="true">
+  <span class="theme-surface-layer theme-surface-dark"></span>
+  <span class="theme-surface-layer theme-surface-light"></span>
+</div>
+
 <!-- ================================================================
      FLOATING NAV
      ================================================================ -->
@@ -412,181 +419,193 @@
       </p>
     </div>
 
-    <div class="atelier">
-
-      <aside class="atelier-side">
-        <div class="atelier-panel">
-          <span class="micro-label atelier-panel-label">Now Viewing</span>
-          <div class="atelier-panel-index">01</div>
-          <h3 class="atelier-panel-title">Frameworks</h3>
-          <p class="atelier-panel-copy">
-            Every build starts at the architecture layer — typed end-to-end,
-            server-first, and structured so the front-end stays quick long
-            after launch.
-          </p>
+    <div class="rig" id="stackRig" data-state="idle">
+      <div class="rig-stage" id="stackStage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Technology categories. Use the arrow keys to rotate, Enter to turn the front card over.">
+        <div class="rig-floor" aria-hidden="true"></div>
+        <div class="rig-camera">
+          <div class="rig-cylinder">
+        <article class="rig-card" style="--i:0" role="group" aria-roledescription="slide" aria-label="1 of 6: Frameworks">
+          <div class="rig-flip">
+            <div class="rig-face rig-front">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">01</span><h3 class="rig-cat">Frameworks</h3></header>
+              <p class="rig-main"><span class="rig-tool">Next.js 14 / 15</span></p>
+              <span class="rig-gauge" style="--g:0.000" aria-hidden="true"><i></i></span>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn over to read about Frameworks">Details <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+            <div class="rig-face rig-back">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">01</span><span class="rig-cat">Frameworks</span></header>
+              <p class="rig-lead">Every build starts at the architecture layer — typed end-to-end, server-first, and structured so the front-end stays quick long after launch.</p>
+              <ul class="rig-chips"><li>Next.js 14 / 15</li></ul>
+              <p class="rig-body">App Router, server components and a structure chosen for the long haul — the foundation that keeps fast sites fast as they grow.</p>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn back to the front of the Frameworks card"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
+        <article class="rig-card" style="--i:1" role="group" aria-roledescription="slide" aria-label="2 of 6: Backend &amp; Data">
+          <div class="rig-flip">
+            <div class="rig-face rig-front">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">02</span><h3 class="rig-cat">Backend &amp; Data</h3></header>
+              <p class="rig-main"><span class="rig-tool">Firebase</span><span class="rig-tool">Supabase</span></p>
+              <span class="rig-gauge" style="--g:0.200" aria-hidden="true"><i></i></span>
+              <footer class="rig-foot">
+                <span class="rig-count">2 Instruments</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn over to read about Backend &amp; Data">Details <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+            <div class="rig-face rig-back">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">02</span><span class="rig-cat">Backend &amp; Data</span></header>
+              <p class="rig-lead">The invisible layer — auth, realtime data and infrastructure that stays out of the way and never becomes the story.</p>
+              <ul class="rig-chips"><li>Firebase</li><li>Supabase</li></ul>
+              <p class="rig-body">Auth, realtime data, storage and serverless functions — the invisible plumbing that lets a small team ship like a studio ten times its size.</p>
+              <footer class="rig-foot">
+                <span class="rig-count">2 Instruments</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn back to the front of the Backend &amp; Data card"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
+        <article class="rig-card" style="--i:2" role="group" aria-roledescription="slide" aria-label="3 of 6: 3D &amp; Motion">
+          <div class="rig-flip">
+            <div class="rig-face rig-front">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">03</span><h3 class="rig-cat">3D &amp; Motion</h3></header>
+              <p class="rig-main"><span class="rig-tool">Three.js</span><span class="rig-tool">GSAP &amp; ScrollTrigger</span></p>
+              <span class="rig-gauge" style="--g:0.400" aria-hidden="true"><i></i></span>
+              <footer class="rig-foot">
+                <span class="rig-count">2 Instruments</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn over to read about 3D &amp; Motion">Details <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+            <div class="rig-face rig-back">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">03</span><span class="rig-cat">3D &amp; Motion</span></header>
+              <p class="rig-lead">Where interfaces stop being read and start being felt.</p>
+              <ul class="rig-chips"><li>Three.js</li><li>GSAP &amp; ScrollTrigger</li></ul>
+              <p class="rig-body">The craft layer. WebGL scenes and scroll choreography that turn a page into a place — movement with intent, never decoration.</p>
+              <footer class="rig-foot">
+                <span class="rig-count">2 Instruments</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn back to the front of the 3D &amp; Motion card"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
+        <article class="rig-card" style="--i:3" role="group" aria-roledescription="slide" aria-label="4 of 6: Business Systems">
+          <div class="rig-flip">
+            <div class="rig-face rig-front">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">04</span><h3 class="rig-cat">Business Systems</h3></header>
+              <p class="rig-main"><span class="rig-tool">WhatsApp Booking &amp; Ordering</span></p>
+              <span class="rig-gauge" style="--g:0.600" aria-hidden="true"><i></i></span>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn over to read about Business Systems">Details <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+            <div class="rig-face rig-back">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">04</span><span class="rig-cat">Business Systems</span></header>
+              <p class="rig-lead">The bridge between a beautiful site and a running business.</p>
+              <ul class="rig-chips"><li>WhatsApp Booking &amp; Ordering</li></ul>
+              <p class="rig-body">Where the site meets the business. Booking and ordering wired straight into WhatsApp — no app downloads, no friction, just a conversation that converts.</p>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn back to the front of the Business Systems card"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
+        <article class="rig-card" style="--i:4" role="group" aria-roledescription="slide" aria-label="5 of 6: Visibility">
+          <div class="rig-flip">
+            <div class="rig-face rig-front">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">05</span><h3 class="rig-cat">Visibility</h3></header>
+              <p class="rig-main"><span class="rig-tool">Structured Data &amp; JSON-LD</span></p>
+              <span class="rig-gauge" style="--g:0.800" aria-hidden="true"><i></i></span>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn over to read about Visibility">Details <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+            <div class="rig-face rig-back">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">05</span><span class="rig-cat">Visibility</span></header>
+              <p class="rig-lead">Craft that search engines can actually read.</p>
+              <ul class="rig-chips"><li>Structured Data &amp; JSON-LD</li></ul>
+              <p class="rig-body">Beautiful and findable. Structured data so machines understand the site as precisely as people do — rich results, honest rankings.</p>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn back to the front of the Visibility card"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
+        <article class="rig-card" style="--i:5" role="group" aria-roledescription="slide" aria-label="6 of 6: Performance">
+          <div class="rig-flip">
+            <div class="rig-face rig-front">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">06</span><h3 class="rig-cat">Performance</h3></header>
+              <p class="rig-main"><span class="rig-tool">Core Web Vitals Tuning</span></p>
+              <span class="rig-gauge" style="--g:1.000" aria-hidden="true"><i></i></span>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn over to read about Performance">Details <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+            <div class="rig-face rig-back">
+              <div class="rig-sheen" aria-hidden="true"></div>
+              <header class="rig-meta"><span class="rig-num">06</span><span class="rig-cat">Performance</span></header>
+              <p class="rig-lead">The discipline behind the polish — measured, tuned, verified.</p>
+              <ul class="rig-chips"><li>Core Web Vitals Tuning</li></ul>
+              <p class="rig-body">Speed as a feature. Every millisecond accounted for — because premium is felt in the first hundred milliseconds, long before it's seen.</p>
+              <footer class="rig-foot">
+                <span class="rig-count">1 Instrument</span>
+                <button type="button" class="rig-turn" data-rig-flip aria-label="Turn back to the front of the Performance card"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+              </footer>
+              <div class="rig-shade" aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
+          </div>
         </div>
-      </aside>
-
-      <div class="atelier-index">
-
-        <article class="atelier-row" data-index="01" data-title="Frameworks"
-          data-copy="Every build starts at the architecture layer — typed end-to-end, server-first, and structured so the front-end stays quick long after launch.">
-          <button type="button" class="atelier-row-head" aria-expanded="false">
-            <span class="atelier-row-num">01</span>
-            <span class="atelier-row-title">Frameworks</span>
-            <span class="atelier-row-meta">
-              <span class="atelier-row-count">1 Instrument</span>
-              <span class="atelier-row-plus" aria-hidden="true"></span>
-            </span>
-          </button>
-          <div class="atelier-row-body">
-            <div class="atelier-row-clip">
-              <div class="atelier-row-body-inner">
-                <p class="atelier-tools">
-                  <span class="tool">Next.js 14 / 15</span>
-                </p>
-                <p class="atelier-row-copy">
-                  App Router, server components and a structure chosen for the
-                  long haul — the foundation that keeps fast sites fast as they
-                  grow.
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="atelier-row" data-index="02" data-title="Backend &amp; Data"
-          data-copy="The invisible layer — auth, realtime data and infrastructure that stays out of the way and never becomes the story.">
-          <button class="atelier-row-head" aria-expanded="false">
-            <span class="atelier-row-num">02</span>
-            <span class="atelier-row-title">Backend &amp; Data</span>
-            <span class="atelier-row-meta">
-              <span class="atelier-row-count">2 Instruments</span>
-              <span class="atelier-row-plus" aria-hidden="true"></span>
-            </span>
-          </button>
-          <div class="atelier-row-body">
-            <div class="atelier-row-clip">
-              <div class="atelier-row-body-inner">
-                <p class="atelier-tools">
-                  <span class="tool">Firebase</span><span class="tool-sep"></span>
-                  <span class="tool">Supabase</span>
-                </p>
-                <p class="atelier-row-copy">
-                  Auth, realtime data, storage and serverless functions — the
-                  invisible plumbing that lets a small team ship like a studio
-                  ten times its size.
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="atelier-row" data-index="03" data-title="3D &amp; Motion"
-          data-copy="Where interfaces stop being read and start being felt.">
-          <button class="atelier-row-head" aria-expanded="false">
-            <span class="atelier-row-num">03</span>
-            <span class="atelier-row-title">3D &amp; Motion</span>
-            <span class="atelier-row-meta">
-              <span class="atelier-row-count">2 Instruments</span>
-              <span class="atelier-row-plus" aria-hidden="true"></span>
-            </span>
-          </button>
-          <div class="atelier-row-body">
-            <div class="atelier-row-clip">
-              <div class="atelier-row-body-inner">
-                <p class="atelier-tools">
-                  <span class="tool">Three.js</span><span class="tool-sep"></span>
-                  <span class="tool">GSAP &amp; ScrollTrigger</span>
-                </p>
-                <p class="atelier-row-copy">
-                  The craft layer. WebGL scenes and scroll choreography that turn
-                  a page into a place — movement with intent, never decoration.
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="atelier-row" data-index="04" data-title="Business Systems"
-          data-copy="The bridge between a beautiful site and a running business.">
-          <button class="atelier-row-head" aria-expanded="false">
-            <span class="atelier-row-num">04</span>
-            <span class="atelier-row-title">Business Systems</span>
-            <span class="atelier-row-meta">
-              <span class="atelier-row-count">1 Instrument</span>
-              <span class="atelier-row-plus" aria-hidden="true"></span>
-            </span>
-          </button>
-          <div class="atelier-row-body">
-            <div class="atelier-row-clip">
-              <div class="atelier-row-body-inner">
-                <p class="atelier-tools">
-                  <span class="tool">WhatsApp Booking &amp; Ordering</span>
-                </p>
-                <p class="atelier-row-copy">
-                  Where the site meets the business. Booking and ordering wired
-                  straight into WhatsApp — no app downloads, no friction, just a
-                  conversation that converts.
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="atelier-row" data-index="05" data-title="Visibility"
-          data-copy="Craft that search engines can actually read.">
-          <button class="atelier-row-head" aria-expanded="false">
-            <span class="atelier-row-num">05</span>
-            <span class="atelier-row-title">Visibility</span>
-            <span class="atelier-row-meta">
-              <span class="atelier-row-count">1 Instrument</span>
-              <span class="atelier-row-plus" aria-hidden="true"></span>
-            </span>
-          </button>
-          <div class="atelier-row-body">
-            <div class="atelier-row-clip">
-              <div class="atelier-row-body-inner">
-                <p class="atelier-tools">
-                  <span class="tool">Structured Data &amp; JSON-LD</span>
-                </p>
-                <p class="atelier-row-copy">
-                  Beautiful and findable. Structured data so machines understand
-                  the site as precisely as people do — rich results, honest
-                  rankings.
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="atelier-row" data-index="06" data-title="Performance"
-          data-copy="The discipline behind the polish — measured, tuned, verified.">
-          <button class="atelier-row-head" aria-expanded="false">
-            <span class="atelier-row-num">06</span>
-            <span class="atelier-row-title">Performance</span>
-            <span class="atelier-row-meta">
-              <span class="atelier-row-count">1 Instrument</span>
-              <span class="atelier-row-plus" aria-hidden="true"></span>
-            </span>
-          </button>
-          <div class="atelier-row-body">
-            <div class="atelier-row-clip">
-              <div class="atelier-row-body-inner">
-                <p class="atelier-tools">
-                  <span class="tool">Core Web Vitals Tuning</span>
-                </p>
-                <p class="atelier-row-copy">
-                  Speed as a feature. Every millisecond accounted for — because
-                  premium is felt in the first hundred milliseconds, long before
-                  it's seen.
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
       </div>
+
+      <div class="rig-controls">
+        <button type="button" class="rig-btn" data-rig-prev aria-label="Previous category"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="rig-readout">
+          <div class="rig-pager" role="group" aria-label="Choose a category">
+            <button type="button" class="rig-notch" data-rig-go="0" aria-label="Show Frameworks"><span></span></button>
+            <button type="button" class="rig-notch" data-rig-go="1" aria-label="Show Backend &amp; Data"><span></span></button>
+            <button type="button" class="rig-notch" data-rig-go="2" aria-label="Show 3D &amp; Motion"><span></span></button>
+            <button type="button" class="rig-notch" data-rig-go="3" aria-label="Show Business Systems"><span></span></button>
+            <button type="button" class="rig-notch" data-rig-go="4" aria-label="Show Visibility"><span></span></button>
+            <button type="button" class="rig-notch" data-rig-go="5" aria-label="Show Performance"><span></span></button>
+          </div>
+          <p class="rig-status" id="stackStatus" aria-live="polite"><span class="rig-status-num">01 / 06</span> <span class="rig-status-name">Frameworks</span></p>
+        </div>
+        <button type="button" class="rig-btn" data-rig-next aria-label="Next category"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <p class="rig-hint">Drag or swipe to rotate. Select the front card to turn it over.</p>
     </div>
 
     <div class="atelier-marquee" aria-hidden="true">
@@ -599,6 +618,10 @@
   </div>
 </section>
 
+
+<!-- THEME GAP (in): empty cream space after the stack ribbon; the cream -> charcoal
+     colour change plays out here, before Web Experiences arrives. -->
+<div class="theme-gap theme-gap--in" id="themeGapIn" aria-hidden="true"></div>
 
 <!-- ================================================================
      SHOWCASE 01 — WEB EXPERIENCES
@@ -638,6 +661,10 @@
   </div>
 </section>
 
+
+<!-- THEME GAP (out): empty space after Creative Works; the charcoal -> white
+     colour change plays out here, before the closing section arrives. -->
+<div class="theme-gap theme-gap--out" id="themeGapOut" aria-hidden="true"></div>
 
 <!-- ================================================================
      CONTACT / CLOSING SECTION
@@ -680,6 +707,7 @@
 <script defer src="js/core.js"></script>
 <script defer src="js/story.js"></script>
 <script defer src="js/works.js"></script>
+<script defer src="js/theme-flow.js"></script>
 <script defer src="js/scroll-effects.js"></script>
 <script defer src="js/stack.js"></script>
 <script defer src="js/optimized-assets.js"></script>

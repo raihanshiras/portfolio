@@ -21,7 +21,7 @@ const requiredIds = [
   "hero", "editorialStory", "stack", "projects", "worksHeader",
   "worksGallery", "webViewport", "webTrack", "mediaViewport",
   "mediaTrack", "webCount", "creativeWorks", "creativeHeader",
-  "creativeGallery", "creativeCount", "contact"
+  "creativeGallery", "creativeCount", "contact", "stackRig", "stackStage"
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 if (missingIds.length) throw new Error("Required elements missing: " + missingIds.join(", "));
@@ -33,7 +33,7 @@ const localRefs = [
 const jsDir = join(root, "js");
 const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
-  "stack.js", "optimized-assets.js"
+  "stack.js", "theme-flow.js", "optimized-assets.js"
 ];
 const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {

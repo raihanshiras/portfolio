@@ -10,7 +10,8 @@ A static, editorial-style portfolio built with semantic HTML, CSS, vanilla JavaS
 - \`js/story.js\` — editorial story animations
 - \`js/works.js\` — project data, card rendering, and the Works scroll experience
 - \`js/scroll-effects.js\` — contact/footer scroll reveal
-- \`js/stack.js\` — interactive tech-stack index and reveal behavior
+- \`js/theme-flow.js\` — scroll-linked cream → charcoal → white background transitions (fixed \`#themeSurface\` plus two empty runways, \`#themeGapIn\` and \`#themeGapOut\`)
+- \`js/stack.js\` — metallic 3D carousel for the "What I build with" section (drag/swipe/keys, card flip, idle sway, parallax, scroll choreography)
 - \`js/optimized-assets.js\` — optional WebP manifest loader
 - \`scripts/\` — repository checks and optional media optimization
 
@@ -52,6 +53,8 @@ After optimization, commit the new \`assets/optimized/\` directory so the deploy
 - The Works stage uses CSS \`position: sticky\` and a scrubbed timeline; it does not force ScrollTrigger's pin implementation.
 - Compact screens use a touch-scrollable project gallery and normal document scrolling instead of a desktop-only gate.
 - The decorative video is requested only when it approaches the viewport and is not autoplayed when reduced motion is requested.
+
+- \`js/theme-flow.js\` only runs when GSAP is available and motion is allowed. Without it the sections keep their original solid backgrounds and the runways stay hidden.
 
 ## Notes
 
