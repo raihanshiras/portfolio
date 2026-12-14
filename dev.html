@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="theme-color" content="#05070c" />
+
+<title>Raihan Shiras — Cinematic Starfield</title>
+
+<style>
+
+  :root { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; width: 100%; min-height: 100%; background: #05070c; }
+
+  body { overflow-x: hidden; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+  .star-hero {
+
+    position: relative; isolation: isolate; overflow: hidden;
+
+    width: 100%; height: 100vh; height: 100svh; min-height: 440px;
+
+    background: #05070c; color: #f4f6ff; border: 0; outline: 0;
+
+  }
+
+  #starCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; border: 0; outline: 0; background: transparent; pointer-events: none; }
+
+  .cosmic-haze {
+
+    position: absolute; inset: -15%; z-index: -1; pointer-events: none;
+
+    background:
+
+      radial-gradient(ellipse at 50% 48%, rgba(26, 43, 76, .23) 0%, rgba(10, 18, 34, .12) 28%, transparent 58%),
+
+      radial-gradient(ellipse at 22% 40%, rgba(25, 49, 87, .10), transparent 38%),
+
+      radial-gradient(ellipse at 78% 62%, rgba(42, 35, 77, .09), transparent 36%);
+
+    transform: translate3d(0,0,0);
+
+    animation: haze-drift 24s ease-in-out infinite alternate;
+
+  }
+
+  @keyframes haze-drift { from { transform: translate3d(-1.2%, -.5%, 0) scale(1); } to { transform: translate3d(1.2%, .7%, 0) scale(1.035); } }
+
+  .hero-top, .hero-footer { position: absolute; z-index: 2; left: 5%; right: 5%; display: flex; align-items: center; justify-content: space-between; gap: 18px; pointer-events: none; }
+
+  .hero-top { top: 30px; }
+
+  .hero-footer { bottom: 29px; }
+
+  .eyebrow, .footer-label { color: rgba(208, 217, 237, .62); font-size: 10px; font-weight: 500; letter-spacing: .2em; line-height: 1.6; text-transform: uppercase; }
+
+  .status { display: inline-flex; align-items: center; gap: 9px; color: rgba(208, 217, 237, .48); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+
+  .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #a9c9ff; box-shadow: 0 0 10px rgba(139, 182, 255, .7); }
+
+  .hero-center { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; pointer-events: none; }
+
+  .accessible-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+  .name-aura { position: absolute; width: min(74vw, 980px); height: 190px; border-radius: 50%; background: radial-gradient(ellipse, rgba(111, 151, 220, .075), rgba(57, 87, 145, .025) 38%, transparent 70%); filter: blur(10px); opacity: .8; }
+
+  .hint { position: absolute; top: calc(50% + clamp(66px, 9vw, 100px)); color: rgba(197, 208, 232, .38); font-size: 9px; letter-spacing: .24em; text-transform: uppercase; opacity: 0; transform: translateY(6px); transition: opacity 1s ease, transform 1s ease; }
+
+  .hint.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+
+    .hero-top { top: 22px; }
+
+    .hero-footer { bottom: 22px; align-items: flex-end; }
+
+    .eyebrow, .footer-label { font-size: 8px; letter-spacing: .14em; }
+
+    .status { font-size: 8px; letter-spacing: .1em; }
+
+    .name-aura { width: 95vw; height: 140px; }
+
+    .hint { top: calc(50% + 48px); font-size: 8px; }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .cosmic-haze { animation: none; }
+
+    .hint { transition: none; }
+
+  }
+
+
+  .globe-section {
+    position: relative; min-height: 100vh; min-height: 100svh;
+    overflow: hidden; isolation: isolate; display: grid; place-items: center;
+    background: radial-gradient(ellipse at 50% 48%, #0b1424 0%, #060a12 44%, #05070c 78%);
+    color: #f4f6ff;
+  }
+  #globeCanvas { display:none; }
+  .globe-copy { position:relative; z-index:2; width:min(90%,1000px); text-align:center; pointer-events:none; }
+  .globe-kicker { color:rgba(190,210,245,.55); font-size:10px; letter-spacing:.25em; text-transform:uppercase; }
+  .globe-title { margin:18px 0 0; font-size:clamp(24px,4vw,48px); font-weight:400; letter-spacing:.08em; color:#edf4ff; }
+  .globe-subtitle { margin:14px 0 0; color:rgba(198,211,236,.5); font-size:11px; letter-spacing:.12em; }
+  .globe-section::before { content:""; position:absolute; width:min(68vw,720px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(65,110,190,.11),rgba(18,38,75,.045) 48%,transparent 70%); }
+  @media (max-width:600px) { .globe-kicker{font-size:8px}.globe-subtitle{font-size:9px} }
+
+</style>
+
+</head>
+
+<body>
+
+<main class="star-hero" id="starHero">
+
+  <div class="cosmic-haze" aria-hidden="true"></div>
+
+  <canvas id="starCanvas" aria-hidden="true"></canvas>
+
+  <div class="hero-top">
+
+    <span class="eyebrow">Independent Developer</span>
+
+    <span class="status">A universe of ideas</span>
+
+  </div>
+
+  <div class="hero-center" aria-hidden="true">
+
+    <div class="name-aura"></div>
+
+    <h1 class="accessible-name">Raihan Shiras</h1>
+
+    <div class="hint" id="heroHint">Developer · Builder · Creator</div>
+
+  </div>
+
+  <div class="hero-footer">
+
+    <span class="footer-label">PORTFOLIO <span style="opacity:.45">/</span> 2026</span>
+
+    <span class="footer-label">SCROLL TO EXPLORE  ↓</span>
+
+  </div>
+
+</main>
+
+
+<section class="globe-section" id="globeSection" aria-label="Star particles forming a globe">
+  <div class="globe-copy">
+    <div class="globe-kicker">One planet · Infinite possibilities</div>
+    <h2 class="globe-title">A WORLD OF IDEAS</h2>
+    <p class="globe-subtitle">SCROLL TO DISCOVER</p>
+  </div>
+</section>
+
+<script>
+
+(() => {
+
+  'use strict';
+
+  const hero = document.getElementById('starHero');
+
+  const canvas = document.getElementById('starCanvas');
+  // Keep the same particle canvas above both sections while the page scrolls.
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+
+  const hint = document.getElementById('heroHint');
+
+  if (!ctx) return;
+
+
+
+  const mask = document.createElement('canvas');
+
+  const mctx = mask.getContext('2d', { willReadFrequently: true });
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const rand = (a,b) => a + Math.random() * (b-a);
+
+  const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+
+  const smooth = t => t*t*(3-2*t);
+
+  let w=1,h=1,dpr=1, stars=[], letterStars=[], shootingStars=[];
+
+  let animationStart=0, raf=0, resizeTimer=0, lastFrame=0, visible=!document.hidden, ready=false;
+
+  let hintTimer=0;
+  let scrollProgress=0, globeAngle=0, globeRadius=0;
+  const globeSection=document.getElementById('globeSection');
+
+  // Cursor influence is temporary: stars are pushed away, then spring back.
+
+  const pointer = { x: -10000, y: -10000, active: false };
+
+  const pointerRadius = 145;
+
+
+
+  // Real particle motion: pointer force changes each star's position and velocity.
+  // A damped spring continuously pulls it back toward its natural path/letter anchor.
+  function applyPointer(p, baseX, baseY, dt) {
+    if (p.px === undefined) {
+      p.px = baseX;
+      p.py = baseY;
+      p.pvx = 0;
+      p.pvy = 0;
+    }
+
+    const spring = 30;
+    let ax = (baseX - p.px) * spring;
+    let ay = (baseY - p.py) * spring;
+
+    if (pointer.active) {
+      const dx = p.px - pointer.x;
+      const dy = p.py - pointer.y;
+      const distSq = dx * dx + dy * dy;
+      const radiusSq = pointerRadius * pointerRadius;
+
+      if (distSq > 0.01 && distSq < radiusSq) {
+        const dist = Math.sqrt(distSq);
+        const falloff = 1 - dist / pointerRadius;
+        const force = 1450 * falloff * falloff;
+        ax += (dx / dist) * force;
+        ay += (dy / dist) * force;
+      }
+    }
+
+    p.pvx = (p.pvx + ax * dt) * Math.exp(-7.2 * dt);
+    p.pvy = (p.pvy + ay * dt) * Math.exp(-7.2 * dt);
+    p.px += p.pvx * dt;
+    p.py += p.pvy * dt;
+
+    return { x: p.px, y: p.py };
+  }
+
+  hero.addEventListener('pointermove', event => {
+
+    const rect = hero.getBoundingClientRect();
+
+    pointer.x = event.clientX - rect.left;
+
+    pointer.y = event.clientY - rect.top;
+
+    pointer.active = true;
+
+  }, { passive: true });
+
+
+
+  hero.addEventListener('pointerleave', () => {
+
+    pointer.active = false;
+
+  }, { passive: true });
+
+
+
+  function sizeCanvas() {
+
+    w=Math.max(1,window.innerWidth); h=Math.max(1,window.innerHeight);
+    globeRadius=Math.min(w*.31,h*.36,310);
+
+    dpr=Math.min(window.devicePixelRatio||1, 1.25);
+
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  }
+
+
+
+  function seedStars() {
+
+    // Three restrained depth layers: distant pinpricks, mid-field stars, foreground glints.
+
+    const count = w < 600 ? 125 : 230;
+
+    stars = Array.from({length:count}, (_,i) => {
+
+      const layer = i < count*.62 ? 0 : i < count*.91 ? 1 : 2;
+
+      const s = layer===0 ? rand(.35,.7) : layer===1 ? rand(.55,1.05) : rand(.8,1.5);
+
+      return { x:rand(0,w), y:rand(0,h), ox:0, oy:0, r:s, a:layer===0?rand(.18,.42):layer===1?rand(.22,.58):rand(.35,.72),
+
+        phase:rand(0,Math.PI*2), twinkle:rand(.00045,.0015), vx:rand(-.045,.045)*(layer+1), vy:rand(-.035,.035)*(layer+1), layer,
+
+        warm:Math.random()<.12 };
+
+    });
+
+  }
+
+
+
+  function seedShootingStars() {
+
+    shootingStars = Array.from({length:2}, () => ({ active:false, x:0,y:0,vx:0,vy:0,life:0,max:0 }));
+
+  }
+
+
+
+  function buildLetterStars() {
+
+    const scale=Math.min(1, 1050/w, 600/h), mw=Math.max(1,Math.round(w*scale)), mh=Math.max(1,Math.round(h*scale));
+
+    mask.width=mw; mask.height=mh; mctx.clearRect(0,0,mw,mh);
+
+    let fs=Math.min(mw*.105, 142*scale); fs=Math.max(fs,17*scale);
+
+    const label='RAIHAN SHIRAS', maxWidth=mw*.91;
+
+    const setFont=()=>{mctx.font=`500 ${fs}px "Avenir Next", "Nunito Sans", "Trebuchet MS", sans-serif`;}; setFont();
+
+    while(mctx.measureText(label).width>maxWidth && fs>10*scale){fs*=.94;setFont();}
+
+    mctx.textAlign='center'; mctx.textBaseline='middle'; mctx.fillStyle='#fff';
+
+    mctx.fillText(label,mw/2,mh/2,maxWidth);
+
+    const data=mctx.getImageData(0,0,mw,mh).data;
+
+    const step=w<600?3:3, targets=[];
+
+    for(let y=0;y<mh;y+=step) for(let x=0;x<mw;x+=step) if(data[(y*mw+x)*4+3]>110) targets.push({x:x/scale,y:y/scale});
+
+    const max=w<600?620:1180, sampled=[];
+
+    // Even sampling preserves a legible word shape.
+
+    const stride=targets.length/max;
+
+    for(let i=0;i<Math.min(max,targets.length);i++) sampled.push(targets[Math.floor(i*stride)]);
+
+    const cx=w/2, cy=h/2, spread=Math.max(w,h)*.78;
+
+    letterStars=sampled.map((t,i)=>{
+      // Distribute these exact name particles over a spherical surface (Fibonacci sphere).
+      const sphereY=1-2*(i+.5)/sampled.length;
+      const ring=Math.sqrt(Math.max(0,1-sphereY*sphereY));
+      const sphereTheta=i*Math.PI*(3-Math.sqrt(5));
+      const sphereX=Math.cos(sphereTheta)*ring;
+      const sphereZ=Math.sin(sphereTheta)*ring;
+
+      const angle=rand(0,Math.PI*2), radius=rand(spread*.55,spread);
+
+      const ox=clamp(cx+Math.cos(angle)*radius,-w*.22,w*1.22), oy=clamp(cy+Math.sin(angle)*radius,-h*.22,h*1.22);
+
+      const edge=Math.abs(t.x-cx)/Math.max(1,cx);
+
+      return {x:ox,y:oy,ox,oy,tx:t.x,ty:t.y,r:rand(.48,1.18),a:rand(.48,.96),phase:rand(0,Math.PI*2),
+
+        delay:.55+(1-edge)*.85+rand(0,.22), duration:rand(1.55,2.25), drift:rand(.18,.62), driftSpeed:rand(.00035,.00075),
+
+        twinkle:rand(.0007,.0018), flare:Math.random()<.055, index:i,
+        sphereX, sphereY, sphereZ};
+
+    });
+
+    animationStart=performance.now(); ready=true;
+
+  }
+
+
+
+  function drawStar(x,y,r,alpha,warm=false,glint=false) {
+
+    ctx.globalAlpha=alpha;
+
+    ctx.fillStyle=warm?'#ffe8cf':'#dce8ff';
+
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+
+    // Only a few foreground stars get a tiny cross-glint; no costly blur filters.
+
+    if(glint && r>1) {
+
+      ctx.globalAlpha=alpha*.38; ctx.fillRect(x-r*2.8,y-.25,r*5.6,.5); ctx.fillRect(x-.25,y-r*2.8,.5,r*5.6);
+
+    }
+
+  }
+
+
+
+  function launchShootingStar(s) {
+
+    const fromLeft=Math.random()<.5;
+
+    s.x=fromLeft?rand(-w*.15,w*.35):rand(w*.65,w*1.1);
+
+    s.y=rand(h*.12,h*.48); s.vx=rand(5,8)*(fromLeft?1:-1); s.vy=rand(1.4,2.6);
+
+    s.life=0; s.max=rand(22,34); s.active=true;
+
+  }
+
+
+
+  function draw(now) {
+
+    raf=0; if(!visible) return;
+
+    if(lastFrame && now-lastFrame<16){raf=requestAnimationFrame(draw);return;}
+
+    const dt = lastFrame ? Math.min((now-lastFrame)/1000, 0.032) : 1/60;
+    lastFrame=now; ctx.clearRect(0,0,w,h);
+
+    const elapsed=(now-animationStart)/1000;
+    // Transition starts as the page scrolls from the hero into the next viewport.
+    scrollProgress=smooth(clamp(window.scrollY/Math.max(1,h),0,1));
+    globeAngle=now*.00012;
+
+    // Slow, layered stellar drift gives the scene depth without looking like snow.
+
+    for(const s of stars) {
+
+      if(!reduceMotion) {
+
+        s.x+=s.vx; s.y+=s.vy;
+
+        if(s.x<-3)s.x=w+3; if(s.x>w+3)s.x=-3;
+
+        if(s.y<-3)s.y=h+3; if(s.y>h+3)s.y=-3;
+
+      }
+
+      const twinkle=reduceMotion?1:(.72+.28*Math.sin(now*s.twinkle+s.phase));
+
+      const displaced = reduceMotion ? {x:s.x,y:s.y} : applyPointer(s, s.x, s.y, dt);
+
+      drawStar(displaced.x,displaced.y,s.r,s.a*twinkle,s.warm,s.layer===2 && s.r>1.2 && Math.sin(now*.0004+s.phase)>.82);
+
+    }
+
+
+
+    // Occasional fine shooting stars, deliberately rare and understated.
+
+    if(!reduceMotion) {
+
+      for(const s of shootingStars) {
+
+        if(!s.active && Math.random()<.0009) launchShootingStar(s);
+
+        if(!s.active) continue;
+
+        s.x+=s.vx; s.y+=s.vy; s.life++;
+
+        const fade=Math.sin(Math.PI*s.life/s.max);
+
+        const tail=28;
+
+        const grad=ctx.createLinearGradient(s.x-s.vx*tail/7,s.y-s.vy*tail/7,s.x,s.y);
+
+        grad.addColorStop(0,'rgba(180,207,255,0)'); grad.addColorStop(1,`rgba(220,235,255,${fade*.72})`);
+
+        ctx.strokeStyle=grad; ctx.lineWidth=.8; ctx.beginPath(); ctx.moveTo(s.x-s.vx*tail/7,s.y-s.vy*tail/7); ctx.lineTo(s.x,s.y); ctx.stroke();
+
+        if(s.life>=s.max) s.active=false;
+
+      }
+
+    }
+
+
+
+    let forming=false;
+
+    for(const p of letterStars) {
+
+      const t=reduceMotion?1:clamp((elapsed-p.delay)/p.duration,0,1), e=smooth(t);
+
+      if(t<1) forming=true;
+
+      const textX=p.ox+(p.tx-p.ox)*e;
+      const textY=p.oy+(p.ty-p.oy)*e;
+      const sx=p.sphereX, sy=p.sphereY, sz=p.sphereZ;
+      const rotatedX=sx*Math.cos(globeAngle)-sz*Math.sin(globeAngle);
+      const rotatedZ=sx*Math.sin(globeAngle)+sz*Math.cos(globeAngle);
+      const globeX=w/2+rotatedX*globeRadius;
+      const globeY=h*.49-sy*globeRadius;
+      const targetX=textX+(globeX-textX)*scrollProgress;
+      const targetY=textY+(globeY-textY)*scrollProgress;
+
+      // The same particles move from the letter anchors into the globe surface.
+      const settled=t>=1 && !reduceMotion;
+      const amplitude=settled && scrollProgress<.01?p.drift:0;
+      const baseX=targetX+Math.sin(now*p.driftSpeed+p.phase)*amplitude;
+      const baseY=targetY+Math.cos(now*p.driftSpeed*1.23+p.phase)*amplitude*.68;
+      const displaced = reduceMotion ? {x:baseX,y:baseY} : applyPointer(p,baseX,baseY,dt);
+      const x=displaced.x, y=displaced.y;
+      const twinkle=settled ? .68+.32*(.5+.5*Math.sin(now*p.twinkle+p.phase)) : 1;
+      const formedGlow=settled?1.28:1;
+      const depthAlpha = scrollProgress > .02 ? (rotatedZ > -.08 ? 1 : .28) : 1;
+      const alpha=Math.min(.99,p.a*twinkle*formedGlow*depthAlpha);
+      const brightStar=settled&&(p.flare||twinkle>.94);
+      drawStar(x,y,settled?p.r*(brightStar?1.12:1):p.r,alpha,false,brightStar);
+
+    }
+
+    ctx.globalAlpha=1;
+
+    if(!hintTimer && elapsed>4.7) { hint.classList.add('visible'); hintTimer=1; }
+
+    if(!reduceMotion) raf=requestAnimationFrame(draw);
+
+  }
+
+
+
+  function start() {
+
+    cancelAnimationFrame(raf); raf=0; lastFrame=0; ready=false; hint.classList.remove('visible'); hintTimer=0;
+
+    sizeCanvas(); seedStars(); seedShootingStars();
+
+    // Paint the stars immediately; mask generation happens after the browser gets a frame.
+
+    ctx.clearRect(0,0,w,h);
+
+    for(const s of stars) drawStar(s.x,s.y,s.r,s.a,s.warm,false);
+
+    ctx.globalAlpha=1;
+
+    requestAnimationFrame(()=>{
+
+      if(!visible) return;
+
+      buildLetterStars();
+
+      raf=requestAnimationFrame(draw);
+
+    });
+
+  }
+
+
+
+  document.addEventListener('visibilitychange',()=>{
+
+    visible=!document.hidden; cancelAnimationFrame(raf); raf=0;
+
+    if(visible) { if(ready){lastFrame=0;raf=requestAnimationFrame(draw);} else start(); }
+
+  });
+
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(start,180);},{passive:true});
+  window.addEventListener('scroll',()=>{ if(ready && visible && !raf) raf=requestAnimationFrame(draw); },{passive:true});
+
+  start();
+
+})();
+
+</script>
+
+
+
+</body>
+
+</html>
