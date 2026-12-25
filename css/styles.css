@@ -2013,7 +2013,7 @@ html.motion-static .story-bg-word {
   position: relative;
   align-items: center;
   min-height: clamp(330px, 29vw, 420px);
-  padding-right: clamp(150px, 17vw, 230px);
+  padding-right: clamp(190px, 24vw, 320px);
 }
 .editorial-story .story-intro .story-three-faces {
   position: absolute;
@@ -2022,7 +2022,7 @@ html.motion-static .story-bg-word {
   left: auto;
   bottom: auto;
   display: block;
-  width: clamp(170px, 16vw, 225px);
+  width: clamp(235px, 23vw, 320px);
   max-width: none;
   height: auto;
   margin: 0;
@@ -2041,10 +2041,10 @@ html.motion-static .story-bg-word {
 @media (max-width: 900px) {
   .editorial-story .story-intro {
     min-height: 300px;
-    padding-right: 150px;
+    padding-right: 205px;
   }
   .editorial-story .story-intro .story-three-faces {
-    width: 145px;
+    width: 190px;
   }
 }
 @media (max-width: 600px) {
