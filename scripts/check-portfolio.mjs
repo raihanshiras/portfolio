@@ -32,6 +32,7 @@ if (blueprintIndex < 0 || themeGapIndex < 0 || blueprintIndex > themeGapIndex) {
   throw new Error("Digital Blueprint must appear before the incoming theme-transition gap.");
 }
 if (!html.includes('src="js/blueprint-data.js"') || !html.includes('src="js/blueprint.js"')) throw new Error("Blueprint interaction scripts must be loaded.");
+if (!html.includes('src="js/blueprint-depth.js"') || !html.includes('id="blueprintDepthCanvas"')) throw new Error("Blueprint depth layer must be mounted and loaded.");
 if (!html.includes('href="css/blueprint.css"')) {
   throw new Error("The isolated blueprint stylesheet must be linked from index.html.");
 }
@@ -53,7 +54,7 @@ for (const ref of stylesheetRefs) {
 const jsDir = join(root, "js");
 const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
-  "theme-flow.js", "optimized-assets.js", "blueprint-data.js", "blueprint.js", "blueprint-motion.js"
+  "theme-flow.js", "optimized-assets.js", "blueprint-data.js", "blueprint.js", "blueprint-motion.js", "blueprint-depth.js"
 ];
 const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {
@@ -143,3 +144,10 @@ if (!showcases[0].includes('id="projects"') || !showcases[0].includes('id="webTr
 
 console.log("Portfolio checks passed.");
 console.log("Validated " + ids.length + " unique IDs, " + referencedAssets.size + " referenced assets, " + scriptFiles.length + " JavaScript files, and the Digital Blueprint section.");
+
+const depthSource = readFileSync(join(jsDir, "blueprint-depth.js"), "utf8");
+for (const token of ["IntersectionObserver", "ResizeObserver", "visibilitychange", "prefers-reduced-motion", "powerPreference", "WebGLRenderer"]) {
+  if (!depthSource.includes(token)) throw new Error("Blueprint 3D layer missing required behavior: " + token);
+}
+if (!depthSource.includes("three@0.170.0")) throw new Error("Three.js dependency must remain version-pinned.");
+if (!cssSource.includes(".blueprint-depth-canvas")) throw new Error("Blueprint depth canvas styles are missing.");
