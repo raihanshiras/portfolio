@@ -50,7 +50,7 @@ for (const file of scriptFiles) {
 }
 
 const stackSource = readFileSync(join(jsDir, "stack.js"), "utf8");
-if (!stackSource.includes('window.addEventListener("scroll", updateFromScroll') ||
+if (!stackSource.includes('const progress = clamp((window.scrollY - scrollStart) / scrollRange, 0, 1);')) {\n  throw new Error("The technology helix scroll progress must increase as the page scrolls down.");\n}\nif (!stackSource.includes('window.addEventListener("scroll", updateFromScroll') ||
     !stackSource.includes('prefers-reduced-motion: reduce') ||
     !stackSource.includes('window.scrollTo({ top: y, behavior: reducedMotion.matches ? "auto" : "smooth" })') ||
     stackSource.includes('!window.gsap') || stackSource.includes('reducedMq.matches ||')) {
