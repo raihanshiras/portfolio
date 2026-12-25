@@ -41,23 +41,33 @@ function renderRelated(record){
  if(!names.length){const empty=document.createElement("span");empty.className="blueprint-related-empty";empty.textContent="No linked components";relatedList.append(empty);return;}
  names.forEach(name=>{
   const chip=document.createElement("button");chip.type="button";chip.className="blueprint-related-chip";chip.textContent=name;
-  chip.addEventListener("mouseenter",()=>showComponent(name,chip));chip.addEventListener("focus",()=>showComponent(name,chip));
+  chip.addEventListener("mouseenter",(event)=>showComponent(name,chip,event));chip.addEventListener("focus",()=>showComponent(name,chip));
   if(touchMode)chip.addEventListener("click",()=>showComponent(name,chip));
   relatedList.append(chip);
  });
 }
-function showComponent(name,trigger){
+function movePanel(event){
+ if(touchMode||panel.hidden)return;
+ const margin=14,gap=20,rect=panel.getBoundingClientRect();
+ let left=event.clientX+gap,top=event.clientY+gap;
+ if(left+rect.width>window.innerWidth-margin)left=event.clientX-rect.width-gap;
+ if(top+rect.height>window.innerHeight-margin)top=event.clientY-rect.height-gap;
+ left=Math.max(margin,Math.min(left,window.innerWidth-rect.width-margin));
+ top=Math.max(margin,Math.min(top,window.innerHeight-rect.height-margin));
+ panel.style.left=left+"px";panel.style.top=top+"px";
+}
+function showComponent(name,trigger,event){
  const record=byName.get(name);if(!record)return;window.clearTimeout(closeTimer);
  activeName=name;lastTrigger=trigger||lastTrigger;const number=data.indexOf(record)+1;
  title.textContent=record.name;category.textContent=record.category;description.textContent=record.description;
  status.textContent=record.status;reference.textContent="COMPONENT / "+String(number).padStart(3,"0");
  indexLabel.textContent=String(number).padStart(2,"0")+" / "+String(data.length).padStart(2,"0");
- renderRelated(record);applyHighlight(name);panel.hidden=false;panel.classList.remove("is-closing");panel.classList.add("is-open");hint.classList.add("is-obscured");
+ renderRelated(record);applyHighlight(name);panel.hidden=false;panel.classList.remove("is-closing");panel.classList.add("is-open");hint.classList.add("is-obscured");if(event&&!touchMode)movePanel(event);
 }
 function hidePanel(restoreFocus){
  window.clearTimeout(closeTimer);if(panel.hidden)return;
  panel.classList.remove("is-open");panel.classList.add("is-closing");activeName=null;clearHighlight();
- hint.classList.remove("is-obscured");panel.hidden=true;panel.classList.remove("is-closing");
+ hint.classList.remove("is-obscured");panel.hidden=true;panel.classList.remove("is-closing");panel.style.left="";panel.style.top="";
  if(restoreFocus&&lastTrigger&&document.contains(lastTrigger))lastTrigger.focus();
 }
 function scheduleHide(){
@@ -69,11 +79,12 @@ section.querySelectorAll(".blueprint-component-list li").forEach(item=>{
  const button=document.createElement("button");button.type="button";button.className="blueprint-component";
  button.dataset.component=name;button.textContent=name;button.setAttribute("aria-label","Inspect "+name);button.setAttribute("aria-pressed","false");
  item.replaceWith(button);
- button.addEventListener("mouseenter",()=>showComponent(name,button));button.addEventListener("focus",()=>showComponent(name,button));
+ button.addEventListener("mouseenter",(event)=>showComponent(name,button,event));button.addEventListener("focus",()=>showComponent(name,button));
  button.addEventListener("mouseleave",scheduleHide);button.addEventListener("blur",scheduleHide);
  if(touchMode)button.addEventListener("click",()=>showComponent(name,button));
 });
-board.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));board.addEventListener("mouseleave",scheduleHide);
+board.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));
+board.addEventListener("pointermove",(event)=>movePanel(event));board.addEventListener("mouseleave",scheduleHide);
 panel.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));panel.addEventListener("mouseleave",scheduleHide);
 closeButton.addEventListener("click",()=>hidePanel(true));resetButton.addEventListener("click",()=>hidePanel(false));
 document.addEventListener("keydown",event=>{if (event.key === "Escape" && !panel.hidden) {event.preventDefault();hidePanel(true);}});
