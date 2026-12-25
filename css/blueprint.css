@@ -1456,3 +1456,108 @@
   .blueprint-module-grid { gap: 1.7rem; }
   .blueprint-component-list { gap: .25rem .85rem; }
 }
+
+
+/* Art direction refinement — quieter drafting field, irregular outer assemblies. */
+.blueprint-board {
+  background:
+    radial-gradient(ellipse at 52% 46%, rgba(35, 82, 130, .11), transparent 58%),
+    linear-gradient(132deg, #092846 0%, #082643 54%, #072440 100%);
+}
+.blueprint-board::before {
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(210, 231, 250, .075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(210, 231, 250, .075) 1px, transparent 1px);
+  background-size: 144px 144px;
+}
+.blueprint-board::after {
+  inset: .85rem;
+  border: 0;
+  opacity: .055;
+  background-image: radial-gradient(rgba(228, 240, 255, .3) .45px, transparent .65px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.blueprint-module-grid {
+  align-items: start;
+  column-gap: clamp(3.5rem, 7vw, 7rem);
+  row-gap: clamp(3rem, 6vw, 5.8rem);
+}
+.blueprint-module {
+  min-height: 250px;
+  padding: clamp(1.5rem, 2.5vw, 2.35rem);
+  border: 0;
+  outline: 0;
+  background-color: rgba(3, 24, 45, .13);
+  box-shadow: none;
+  /* Broken, slightly offset drafting strokes instead of a perfect card frame. */
+  background-image:
+    linear-gradient(90deg, rgba(228,241,255,.68) 0 22%, transparent 22% 100%),
+    linear-gradient(90deg, transparent 0 78%, rgba(228,241,255,.46) 78% 100%),
+    linear-gradient(90deg, rgba(228,241,255,.4) 0 13%, transparent 13% 100%),
+    linear-gradient(90deg, transparent 0 86%, rgba(228,241,255,.58) 86% 100%),
+    linear-gradient(180deg, rgba(228,241,255,.62) 0 17%, transparent 17% 100%),
+    linear-gradient(180deg, transparent 0 72%, rgba(228,241,255,.4) 72% 100%),
+    linear-gradient(180deg, rgba(228,241,255,.45) 0 12%, transparent 12% 100%),
+    linear-gradient(180deg, transparent 0 83%, rgba(228,241,255,.58) 83% 100%);
+  background-repeat: no-repeat;
+  background-size:
+    100% 1px, 100% 1px, 100% 1px, 100% 1px,
+    1px 100%, 1px 100%, 1px 100%, 1px 100%;
+  background-position:
+    left top, left calc(100% - 1px), left 3px, left calc(100% - 4px),
+    left top, right top, 3px top, calc(100% - 4px) top;
+}
+.blueprint-module:nth-child(1) {
+  transform: translate(-.35rem, .2rem) rotate(-.18deg);
+}
+.blueprint-module:nth-child(2) {
+  transform: translate(.45rem, -.35rem) rotate(.22deg);
+}
+.blueprint-module:nth-child(3) {
+  transform: translate(-.1rem, .55rem) rotate(.16deg);
+}
+.blueprint-module:nth-child(4) {
+  transform: translate(.3rem, -.05rem) rotate(-.2deg);
+}
+.blueprint-module::before {
+  top: -5px;
+  left: 2rem;
+  width: 4.2rem;
+  opacity: .72;
+  background: rgba(235,245,255,.72);
+  box-shadow: none;
+}
+.blueprint-module::after {
+  top: auto;
+  right: -.25rem;
+  bottom: .3rem;
+  width: 13px;
+  height: 13px;
+  border: 0;
+  background:
+    linear-gradient(90deg, transparent 46%, rgba(235,245,255,.7) 46% 54%, transparent 54%),
+    linear-gradient(transparent 46%, rgba(235,245,255,.7) 46% 54%, transparent 54%);
+  transform: rotate(8deg);
+}
+.blueprint-module:nth-child(2)::before { left: 3rem; width: 3.1rem; }
+.blueprint-module:nth-child(3)::before { left: 1.4rem; width: 5rem; }
+.blueprint-module:nth-child(4)::before { left: 2.5rem; width: 3.7rem; }
+.blueprint-module.has-active-component,
+.blueprint-module.has-related-component {
+  background-color: rgba(205, 228, 249, .045);
+  filter: drop-shadow(0 0 7px rgba(218, 237, 255, .12));
+}
+@media (max-width: 900px) {
+  .blueprint-module:nth-child(n) { transform: none; }
+}
+@media (max-width: 680px) {
+  .blueprint-board::before { opacity: .09; }
+  .blueprint-board::after { opacity: .035; }
+  .blueprint-module {
+    min-height: 0;
+    background-size: 100% 1px, 100% 1px, 100% 1px, 100% 1px, 1px 100%, 1px 100%, 1px 100%, 1px 100%;
+  }
+  .blueprint-module:nth-child(n) { transform: none; }
+}
