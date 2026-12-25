@@ -703,3 +703,352 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Phase 3 — selectable component nodes and floating inspection panel */
+.blueprint-component-list li {
+  display: none;
+}
+
+.blueprint-component {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: .36rem .62rem;
+  border: 1px solid rgba(178, 199, 210, .17);
+  background: rgba(219, 233, 240, .035);
+  color: rgba(231, 239, 243, .88);
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: .65rem;
+  font-weight: 500;
+  letter-spacing: .025em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .22s ease, background .22s ease, border-color .22s ease, opacity .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+
+.blueprint-component::before {
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
+  margin-right: .5rem;
+  border-radius: 50%;
+  background: var(--module-accent);
+  opacity: .85;
+  content: "";
+}
+
+.blueprint-component:hover,
+.blueprint-component:focus-visible {
+  border-color: var(--module-accent);
+  background: color-mix(in srgb, var(--module-accent) 13%, transparent);
+  color: #fff;
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.blueprint-component:focus-visible {
+  box-shadow: 0 0 0 2px #101820, 0 0 0 4px var(--module-accent);
+}
+
+.blueprint-component.is-active {
+  border-color: var(--module-accent);
+  background: color-mix(in srgb, var(--module-accent) 22%, #17232c);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--module-accent) 22%, transparent), 0 0 16px color-mix(in srgb, var(--module-accent) 12%, transparent);
+}
+
+.blueprint-component.is-related {
+  border-color: color-mix(in srgb, var(--module-accent) 62%, transparent);
+  background: color-mix(in srgb, var(--module-accent) 8%, transparent);
+  color: rgba(239, 244, 247, .95);
+}
+
+.blueprint-component.is-dimmed,
+.blueprint-module.is-dimmed {
+  opacity: .34;
+}
+
+.blueprint-module.has-active-component {
+  border-color: color-mix(in srgb, var(--module-accent) 72%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--module-accent) 16%, transparent), 0 18px 48px rgba(0, 0, 0, .18);
+}
+
+.blueprint-module.has-related-component {
+  border-color: color-mix(in srgb, var(--module-accent) 42%, rgba(174, 198, 211, .21));
+}
+
+.blueprint-component:focus-visible {
+  position: relative;
+  z-index: 3;
+}
+
+.blueprint-interaction-hint {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.1rem;
+  margin-top: 1.2rem;
+  padding: .7rem 0;
+  border-top: 1px solid rgba(183, 202, 213, .13);
+  color: rgba(193, 210, 219, .55);
+  font-size: .53rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  transition: opacity .2s ease;
+}
+
+.blueprint-hint-pulse {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: .65rem;
+  border-radius: 50%;
+  background: #c2a574;
+  box-shadow: 0 0 0 4px rgba(194, 165, 116, .12);
+}
+
+.blueprint-interaction-hint > span:nth-child(2) {
+  margin-right: auto;
+}
+
+.blueprint-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .5rem .7rem;
+  border: 1px solid rgba(183, 202, 213, .2);
+  background: transparent;
+  color: rgba(215, 226, 232, .7);
+  font: inherit;
+  font-size: .5rem;
+  letter-spacing: .13em;
+  cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+
+.blueprint-reset:hover,
+.blueprint-reset:focus-visible {
+  border-color: #c2a574;
+  color: #f2e4c7;
+  outline: none;
+}
+
+.blueprint-reset span {
+  color: #c2a574;
+  font-size: .9rem;
+}
+
+.blueprint-detail-panel {
+  position: absolute;
+  top: 5.2rem;
+  right: clamp(1rem, 3.5vw, 3.6rem);
+  z-index: 10;
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.35rem 1.4rem 1rem;
+  border: 1px solid rgba(194, 165, 116, .5);
+  background:
+    linear-gradient(145deg, rgba(28, 41, 51, .98), rgba(13, 21, 28, .985));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .045);
+  color: #edf2f4;
+  backdrop-filter: blur(18px);
+}
+
+.blueprint-detail-panel[hidden] {
+  display: none;
+}
+
+.blueprint-detail-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid rgba(183, 202, 213, .15);
+}
+
+.blueprint-detail-reference,
+.blueprint-detail-footer {
+  color: rgba(198, 214, 222, .5);
+  font-size: .49rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  line-height: 1.4;
+}
+
+.blueprint-detail-close {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 1px solid rgba(183, 202, 213, .2);
+  background: transparent;
+  color: #e4edf1;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.blueprint-detail-close:hover,
+.blueprint-detail-close:focus-visible {
+  border-color: #c2a574;
+  color: #f2e4c7;
+  outline: 2px solid rgba(194, 165, 116, .45);
+  outline-offset: 2px;
+}
+
+.blueprint-detail-category {
+  margin: 1.2rem 0 .45rem;
+  color: #c2a574;
+  font-size: .53rem;
+  font-weight: 600;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+
+.blueprint-detail-panel h3 {
+  margin: 0;
+  color: #f1f4f5;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+
+.blueprint-detail-description {
+  margin: .8rem 0 1rem;
+  color: rgba(219, 229, 234, .7);
+  font-size: .78rem;
+  line-height: 1.7;
+}
+
+.blueprint-detail-status {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .65rem .7rem;
+  border: 1px solid rgba(183, 202, 213, .13);
+  background: rgba(220, 234, 241, .035);
+  color: rgba(225, 235, 239, .8);
+  font-size: .61rem;
+  letter-spacing: .04em;
+}
+
+.blueprint-detail-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a7b99f;
+  box-shadow: 0 0 0 3px rgba(167, 185, 159, .12);
+}
+
+.blueprint-detail-related {
+  margin-top: 1.2rem;
+}
+
+.blueprint-detail-related > p {
+  margin: 0 0 .65rem;
+  color: rgba(198, 214, 222, .48);
+  font-size: .49rem;
+  font-weight: 600;
+  letter-spacing: .17em;
+}
+
+.blueprint-related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.blueprint-related-chip {
+  padding: .4rem .55rem;
+  border: 1px solid rgba(183, 202, 213, .2);
+  background: rgba(220, 234, 241, .035);
+  color: rgba(231, 239, 243, .85);
+  font: inherit;
+  font-size: .58rem;
+  cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+
+.blueprint-related-chip:hover,
+.blueprint-related-chip:focus-visible {
+  border-color: #c2a574;
+  background: rgba(194, 165, 116, .1);
+  color: #fff;
+  outline: none;
+}
+
+.blueprint-related-empty {
+  color: rgba(198, 214, 222, .45);
+  font-size: .65rem;
+}
+
+.blueprint-detail-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 1.2rem;
+  padding-top: .8rem;
+  border-top: 1px solid rgba(183, 202, 213, .13);
+  font-variant-numeric: tabular-nums;
+}
+
+.blueprint-interaction-hint.is-obscured {
+  opacity: .25;
+}
+
+@media (max-width: 680px) {
+  .blueprint-component {
+    min-height: 1.8rem;
+    padding: .32rem .5rem;
+    font-size: .61rem;
+  }
+
+  .blueprint-interaction-hint {
+    flex-wrap: wrap;
+    min-height: 3rem;
+    margin-top: .5rem;
+    font-size: .45rem;
+    letter-spacing: .12em;
+  }
+
+  .blueprint-detail-panel {
+    position: sticky;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin: .9rem 0 .2rem;
+    padding: 1.15rem 1.1rem .9rem;
+    backdrop-filter: blur(14px);
+  }
+
+  .blueprint-detail-panel h3 {
+    font-size: 2rem;
+  }
+
+  .blueprint-detail-description {
+    font-size: .74rem;
+  }
+
+  .blueprint-detail-footer {
+    font-size: .44rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-component,
+  .blueprint-module,
+  .blueprint-detail-panel,
+  .blueprint-interaction-hint,
+  .blueprint-related-chip {
+    transition: none !important;
+  }
+}

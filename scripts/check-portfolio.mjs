@@ -18,7 +18,7 @@ const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
 if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Set(missingAnchors)].join(", "));
 
 const requiredIds = [
-  "hero", "editorialStory", "technologyBlueprint", "blueprintBoard", "themeGapIn",
+  "hero", "editorialStory", "technologyBlueprint", "blueprintBoard", "blueprintDetailPanel", "blueprintDetailClose", "blueprintReset", "themeGapIn",
   "projects", "worksHeader", "worksGallery", "webViewport", "webTrack",
   "mediaViewport", "mediaTrack", "webCount", "creativeWorks",
   "creativeHeader", "creativeGallery", "creativeCount", "contact"
@@ -31,6 +31,7 @@ const themeGapIndex = html.indexOf('id="themeGapIn"');
 if (blueprintIndex < 0 || themeGapIndex < 0 || blueprintIndex > themeGapIndex) {
   throw new Error("Digital Blueprint must appear before the incoming theme-transition gap.");
 }
+if (!html.includes('src="js/blueprint-data.js"') || !html.includes('src="js/blueprint.js"')) throw new Error("Blueprint interaction scripts must be loaded.");
 if (!html.includes('href="css/blueprint.css"')) {
   throw new Error("The isolated blueprint stylesheet must be linked from index.html.");
 }
@@ -52,7 +53,7 @@ for (const ref of stylesheetRefs) {
 const jsDir = join(root, "js");
 const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
-  "theme-flow.js", "optimized-assets.js"
+  "theme-flow.js", "optimized-assets.js", "blueprint-data.js", "blueprint.js"
 ];
 const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {
@@ -107,6 +108,13 @@ if (html.includes("<style>")) throw new Error("Inline CSS remains; expected exte
 if (/<script>\s*[\s\S]*?<\/script>/i.test(html)) throw new Error("Inline JavaScript remains; expected external JS modules.");
 if (html.includes('id="stack"')) throw new Error("The removed legacy Technology Stack section must stay removed.");
 
+const blueprintSource = readFileSync(join(jsDir, "blueprint.js"), "utf8");
+const blueprintDataSource = readFileSync(join(jsDir, "blueprint-data.js"), "utf8");
+if (!blueprintSource.includes('addEventListener("keydown"') || !blueprintSource.includes('event.key === "Escape"')) throw new Error("Blueprint must support Escape to close the detail panel.");
+if (!blueprintSource.includes("aria-pressed") || !blueprintSource.includes("blueprintRelatedList")) throw new Error("Blueprint component selection and related links must remain accessible.");
+if (!blueprintDataSource.includes("window.BLUEPRINT_DATA")) throw new Error("Blueprint component data catalogue is missing.");
+const blueprintComponentCount = [...blueprintDataSource.matchAll(/"id": "component-/g)].length;
+if (blueprintComponentCount !== 32) throw new Error("Expected 32 documented blueprint components; found " + blueprintComponentCount + ".");
 const themeFlowSource = readFileSync(join(jsDir, "theme-flow.js"), "utf8");
 if (!themeFlowSource.includes('getElementById("technologyBlueprint")')) {
   throw new Error("Theme flow must use the Digital Blueprint as its incoming transition trigger.");

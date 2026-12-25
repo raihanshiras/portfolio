@@ -581,6 +581,35 @@
         </div>
       </div>
 
+
+        <div class="blueprint-interaction-hint" id="blueprintInteractionHint">
+          <span class="blueprint-hint-pulse" aria-hidden="true"></span>
+          <span>SELECT A COMPONENT TO INSPECT</span>
+          <button class="blueprint-reset" id="blueprintReset" type="button">RESET VIEW <span aria-hidden="true">↺</span></button>
+        </div>
+
+        <aside class="blueprint-detail-panel" id="blueprintDetailPanel" role="dialog" aria-labelledby="blueprintDetailTitle" aria-describedby="blueprintDetailDescription" aria-modal="false" hidden>
+          <div class="blueprint-detail-topline">
+            <span class="blueprint-detail-reference" id="blueprintDetailReference">COMPONENT / 001</span>
+            <button class="blueprint-detail-close" id="blueprintDetailClose" type="button" aria-label="Close component details">×</button>
+          </div>
+          <p class="blueprint-detail-category" id="blueprintDetailCategory"></p>
+          <h3 id="blueprintDetailTitle">Component title</h3>
+          <p class="blueprint-detail-description" id="blueprintDetailDescription"></p>
+          <div class="blueprint-detail-status">
+            <span class="blueprint-detail-status-dot" aria-hidden="true"></span>
+            <span id="blueprintDetailStatus"></span>
+          </div>
+          <div class="blueprint-detail-related">
+            <p>RELATED COMPONENTS</p>
+            <div class="blueprint-related-list" id="blueprintRelatedList"></div>
+          </div>
+          <div class="blueprint-detail-footer">
+            <span id="blueprintDetailIndex">01 / 32</span>
+            <span>TECHNICAL ARCHIVE</span>
+          </div>
+        </aside>
+
       <div class="blueprint-board-bottom">
         <span class="blueprint-coordinate">COORDINATE / 00.01</span>
         <span class="blueprint-bottom-rule" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -682,5 +711,7 @@
 <script defer src="js/theme-flow.js"></script>
 <script defer src="js/scroll-effects.js"></script>
 <script defer src="js/optimized-assets.js"></script>
+<script defer src="js/blueprint-data.js"></script>
+<script defer src="js/blueprint.js"></script>
 </body>
 </html>
