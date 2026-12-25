@@ -112,6 +112,8 @@ const blueprintSource = readFileSync(join(jsDir, "blueprint.js"), "utf8");
 const blueprintDataSource = readFileSync(join(jsDir, "blueprint-data.js"), "utf8");
 if (!blueprintSource.includes('addEventListener("keydown"') || !blueprintSource.includes('event.key === "Escape"')) throw new Error("Blueprint must support Escape to close the detail panel.");
 if (!blueprintSource.includes("aria-pressed") || !blueprintSource.includes("blueprintRelatedList")) throw new Error("Blueprint component selection and related links must remain accessible.");
+if (!blueprintSource.includes('addEventListener("mouseenter"') || !blueprintSource.includes("hover: none")) throw new Error("Blueprint inspection must open on hover and retain a touch fallback.");
+if (html.includes("blueprint-central-label")) throw new Error("The central integration circle must stay removed.");
 if (!blueprintDataSource.includes("window.BLUEPRINT_DATA")) throw new Error("Blueprint component data catalogue is missing.");
 if (!html.includes('src="js/blueprint-motion.js"')) throw new Error("Blueprint motion script must be loaded.");
 const blueprintMotionSource = readFileSync(join(jsDir, "blueprint-motion.js"), "utf8");
