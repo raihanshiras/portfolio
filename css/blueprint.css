@@ -1329,3 +1329,130 @@
   .blueprint-depth-canvas { opacity: .28; }
   .blueprint-module { outline-offset: 2px; }
 }
+
+
+/* Refinement — open engineering drawing, not boxed UI cards. */
+.blueprint-module {
+  position: relative;
+  min-height: 250px;
+  padding: clamp(1.4rem, 2.4vw, 2.25rem);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  background-image:
+    linear-gradient(#e5f1ff,#e5f1ff), linear-gradient(#e5f1ff,#e5f1ff),
+    linear-gradient(#e5f1ff,#e5f1ff), linear-gradient(#e5f1ff,#e5f1ff),
+    linear-gradient(#e5f1ff,#e5f1ff), linear-gradient(#e5f1ff,#e5f1ff),
+    linear-gradient(#e5f1ff,#e5f1ff), linear-gradient(#e5f1ff,#e5f1ff);
+  background-repeat: no-repeat;
+  background-size:
+    27px 1px, 1px 27px,
+    27px 1px, 1px 27px,
+    27px 1px, 1px 27px,
+    27px 1px, 1px 27px;
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+}
+.blueprint-module::before {
+  top: -7px;
+  left: 2.1rem;
+  width: 3.6rem;
+  height: 1px;
+  opacity: .78;
+  background: rgba(235, 245, 255, .8);
+}
+.blueprint-module::after {
+  top: auto;
+  right: .15rem;
+  bottom: .1rem;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  background:
+    linear-gradient(90deg, transparent 45%, rgba(235,245,255,.75) 45%, rgba(235,245,255,.75) 55%, transparent 55%),
+    linear-gradient(transparent 45%, rgba(235,245,255,.75) 45%, rgba(235,245,255,.75) 55%, transparent 55%);
+}
+.blueprint-module-grid {
+  gap: clamp(3.4rem, 7vw, 6.8rem) clamp(3.2rem, 7vw, 7rem);
+}
+.blueprint-module h3 {
+  text-shadow: 0 0 16px rgba(222, 239, 255, .12);
+}
+.blueprint-module-description {
+  max-width: 34rem;
+}
+.blueprint-module-footer {
+  border-top: 0;
+  position: relative;
+  padding-top: 1.05rem;
+}
+.blueprint-module-footer::before {
+  content: "";
+  position: absolute;
+  top: .35rem;
+  left: 0;
+  width: min(100%, 18rem);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(229,241,255,.58), rgba(229,241,255,.08));
+}
+.blueprint-component-list {
+  gap: .25rem 1rem;
+  margin: 1.35rem 0 1.5rem;
+}
+.blueprint-component {
+  min-height: 1.65rem;
+  padding: .22rem .08rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: rgba(235, 245, 255, .82);
+  transform: none;
+  border-radius: 0;
+}
+.blueprint-component::before {
+  width: 3px;
+  height: 3px;
+  margin-right: .55rem;
+  background: rgba(235,245,255,.85);
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.blueprint-component:hover,
+.blueprint-component:focus-visible,
+.blueprint-component.is-active,
+.blueprint-component.is-related {
+  border-color: rgba(245, 250, 255, .8);
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+}
+.blueprint-module.has-active-component,
+.blueprint-module.has-related-component {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.blueprint-module.is-dimmed {
+  opacity: .42;
+}
+.blueprint-detail-panel {
+  border-radius: 0;
+}
+@media (max-width: 900px) {
+  .blueprint-module { min-height: 260px; }
+}
+@media (max-width: 680px) {
+  .blueprint-module {
+    min-height: 0;
+    padding: 1.45rem 1.1rem 1.1rem;
+    background-size: 20px 1px, 1px 20px, 20px 1px, 1px 20px, 20px 1px, 1px 20px, 20px 1px, 1px 20px;
+  }
+  .blueprint-module-grid { gap: 1.7rem; }
+  .blueprint-component-list { gap: .25rem .85rem; }
+}
