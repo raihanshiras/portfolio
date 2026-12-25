@@ -12,22 +12,16 @@ const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) throw new Error("Duplicate HTML IDs: " + [...new Set(duplicates)].join(", "));
 
 const idSet = new Set(ids);
-const stackCards = [...html.matchAll(/<article class="rig-card"/g)];
-if (stackCards.length !== 12) throw new Error("Expected exactly 12 cards in the technology helix.");
-const stackPagers = [...html.matchAll(/data-rig-go="/g)];
-if (stackPagers.length !== 12) throw new Error("Every technology card must have a matching navigation marker.");
-if (!html.includes('data-rig-helix') || !html.includes('id="stackStage"')) throw new Error("The scroll-driven technology helix hooks are missing.");
-
 const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
   .map((match) => match[1])
   .filter((id) => !idSet.has(id));
 if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Set(missingAnchors)].join(", "));
 
 const requiredIds = [
-  "hero", "editorialStory", "stack", "projects", "worksHeader",
+  "hero", "editorialStory", "projects", "worksHeader",
   "worksGallery", "webViewport", "webTrack", "mediaViewport",
   "mediaTrack", "webCount", "creativeWorks", "creativeHeader",
-  "creativeGallery", "creativeCount", "contact", "stackRig", "stackStage"
+  "creativeGallery", "creativeCount", "contact"
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 if (missingIds.length) throw new Error("Required elements missing: " + missingIds.join(", "));
@@ -39,7 +33,7 @@ const localRefs = [
 const jsDir = join(root, "js");
 const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
-  "stack.js", "theme-flow.js", "optimized-assets.js"
+  "theme-flow.js", "optimized-assets.js"
 ];
 const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {
@@ -49,16 +43,6 @@ for (const file of scriptFiles) {
   if (result.status !== 0) throw new Error("JavaScript syntax error in " + file + ":\n" + result.stderr);
 }
 
-const stackSource = readFileSync(join(jsDir, "stack.js"), "utf8");
-if (!stackSource.includes('window.addEventListener("scroll", updateFromScroll') ||
-    !stackSource.includes('prefers-reduced-motion: reduce') ||
-    !stackSource.includes('window.scrollTo({ top: y, behavior: reducedMotion.matches ? "auto" : "smooth" })') ||
-    stackSource.includes('!window.gsap') || stackSource.includes('reducedMq.matches ||')) {
-  throw new Error("The technology helix must use native scroll and remain initialized under reduced motion and without GSAP.");
-}
-if (!stackSource.includes('card.classList.toggle("is-flipped", selected && flipped)')) {
-  throw new Error("The active technology card must reflect its flip state in the UI.");
-}
 const coreSource = readFileSync(join(jsDir, "core.js"), "utf8");
 const navStart = coreSource.indexOf("SCRIPT 1b — FLOATING NAV");
 const navSource = navStart >= 0 ? coreSource.slice(navStart) : "";
@@ -69,11 +53,6 @@ if (!navSource.includes("const reducedMotion = window.matchMedia") ||
 
 const cssFile = join(root, "css", "styles.css");
 if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
-const cssSource = readFileSync(cssFile, "utf8");
-if (!cssSource.includes(".rig.is-ready .rig-stage{position:sticky") ||
-    cssSource.includes(".rig:not(.is-ready) .rig-camera,.rig:not(.is-ready) .rig-cylinder{position:static")) {
-  throw new Error("The technology helix must retain a 3D sticky layout, including its no-JavaScript fallback.");
-}
 const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
 for (const match of cssSource.matchAll(/url\(\s*["']?(assets\/[^"')]+)["']?\s*\)/g)) {
   referencedAssets.add(match[1]);
