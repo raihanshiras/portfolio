@@ -4,12 +4,12 @@ const section=document.getElementById("technologyBlueprint");
 if(!section||!Array.isArray(window.BLUEPRINT_DATA))return;
 const data=window.BLUEPRINT_DATA, byName=new Map(data.map(item=>[item.name,item]));
 const board=section.querySelector("#blueprintBoard"),panel=section.querySelector("#blueprintDetailPanel");
-const closeButton=section.querySelector("#blueprintDetailClose"),resetButton=section.querySelector("#blueprintReset");
-const hint=section.querySelector("#blueprintInteractionHint"),title=section.querySelector("#blueprintDetailTitle");
+const closeButton=section.querySelector("#blueprintDetailClose");
+const title=section.querySelector("#blueprintDetailTitle");
 const category=section.querySelector("#blueprintDetailCategory"),description=section.querySelector("#blueprintDetailDescription");
 const reference=section.querySelector("#blueprintDetailReference");
 const indexLabel=section.querySelector("#blueprintDetailIndex"),relatedList=section.querySelector("#blueprintRelatedList");
-if(!board||!panel||!closeButton||!resetButton||!hint)return;
+if(!board||!panel||!closeButton)return;
 const touchMode=window.matchMedia("(hover: none), (pointer: coarse)").matches;
 let activeName=null,lastTrigger=null,closeTimer=0;
 function relatedNames(name){const item=byName.get(name);return item?item.related.filter(related=>byName.has(related)):[];}
@@ -62,12 +62,12 @@ function showComponent(name,trigger,event){
  title.textContent=record.name;category.textContent=record.category;description.textContent=record.description;
  reference.textContent="COMPONENT / "+String(number).padStart(3,"0");
  indexLabel.textContent=String(number).padStart(2,"0")+" / "+String(data.length).padStart(2,"0");
- renderRelated(record);applyHighlight(name);panel.hidden=false;panel.classList.remove("is-closing");panel.classList.add("is-open");hint.classList.add("is-obscured");if(event&&!touchMode)movePanel(event);
+ renderRelated(record);applyHighlight(name);panel.hidden=false;panel.classList.remove("is-closing");panel.classList.add("is-open");if(event&&!touchMode)movePanel(event);
 }
 function hidePanel(restoreFocus){
  window.clearTimeout(closeTimer);if(panel.hidden)return;
  panel.classList.remove("is-open");panel.classList.add("is-closing");activeName=null;clearHighlight();
- hint.classList.remove("is-obscured");panel.hidden=true;panel.classList.remove("is-closing");panel.style.left="";panel.style.top="";
+ panel.hidden=true;panel.classList.remove("is-closing");panel.style.left="";panel.style.top="";
  if(restoreFocus&&lastTrigger&&document.contains(lastTrigger))lastTrigger.focus();
 }
 function scheduleHide(){
@@ -93,7 +93,7 @@ board.addEventListener("pointermove",(event)=>{
  movePanel(event);
 });board.addEventListener("mouseleave",scheduleHide);
 panel.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));panel.addEventListener("mouseleave",scheduleHide);
-closeButton.addEventListener("click",()=>hidePanel(true));resetButton.addEventListener("click",()=>hidePanel(false));
+closeButton.addEventListener("click",()=>hidePanel(true));
 document.addEventListener("keydown",event=>{if (event.key === "Escape" && !panel.hidden) {event.preventDefault();hidePanel(true);}});
 section.querySelectorAll(".blueprint-component-list").forEach(list=>list.setAttribute("aria-label","Hover or focus a technology component to inspect it"));
 const count=section.querySelector(".blueprint-summary-item:nth-child(2) strong");if(count)count.textContent=String(data.length).padStart(2,"0");
