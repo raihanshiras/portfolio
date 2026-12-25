@@ -114,6 +114,7 @@ if (!blueprintSource.includes('addEventListener("keydown"') || !blueprintSource.
 if (!blueprintSource.includes("aria-pressed") || !blueprintSource.includes("blueprintRelatedList")) throw new Error("Blueprint component selection and related links must remain accessible.");
 if (!blueprintSource.includes('addEventListener("mouseenter"') || !blueprintSource.includes("hover: none")) throw new Error("Blueprint inspection must open on hover and retain a touch fallback.");
 if (!blueprintSource.includes('addEventListener("pointermove"') || !blueprintSource.includes("window.innerWidth")) throw new Error("Blueprint detail card must follow the pointer and remain within the viewport.");
+if (!blueprintSource.includes('event.target.closest(".blueprint-component, .blueprint-related-chip")') || !blueprintSource.includes("hidePanel(false)")) throw new Error("Blueprint detail card must dismiss when the pointer leaves a skill.");
 if (!cssSource.includes("cursor:pointer") || cssSource.includes("cursor:help")) throw new Error("Blueprint skills must use a standard pointer cursor.");
 if (html.includes("blueprint-central-label")) throw new Error("The central integration circle must stay removed.");
 if (!blueprintDataSource.includes("window.BLUEPRINT_DATA")) throw new Error("Blueprint component data catalogue is missing.");
