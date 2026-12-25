@@ -115,7 +115,7 @@
   }
 
   function updateFromScroll() {
-    const progress = clamp((scrollStart - window.scrollY) / scrollRange, 0, 1);
+    const progress = clamp((window.scrollY - scrollStart) / scrollRange, 0, 1);
     target = progress * (n - 1);
     scheduleRender();
   }
