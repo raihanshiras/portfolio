@@ -591,8 +591,7 @@
     padding: 1.4rem 0;
   }
 
-  .blueprint-routing,
-  .blueprint-central-label {
+  .blueprint-routing {
     display: none;
   }
 
@@ -1069,10 +1068,6 @@
 .blueprint-section.blueprint-motion-ready .blueprint-module > * {
   transform: translateY(9px);
   transition: opacity .5s ease, transform .55s ease;
-}
-.blueprint-section.blueprint-motion-ready .blueprint-central-label {
-  transform: translate(-50%,-50%) scale(.72);
-  transition: opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1);
 }
 .blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
   transform: translateY(10px);
