@@ -53,7 +53,7 @@ After optimization, commit the new `assets/optimized/` directory so the deployed
 - The Works stage uses CSS `position: sticky` and a scrubbed timeline; it does not force ScrollTrigger's pin implementation.
 - Compact screens use a touch-scrollable project gallery and normal document scrolling instead of a desktop-only gate.
 - The decorative video is requested only when it approaches the viewport and is not autoplayed when reduced motion is requested.
-- The Digital Blueprint is currently a semantic, responsive SVG/CSS schematic; its component inspection and motion layers are reserved for the next implementation stage.
+- The Digital Blueprint is a semantic, responsive SVG/CSS schematic with an interactive component catalogue. Its entrance sequence runs once when the section enters the viewport, progressively revealing the drafting surface, SVG routes, system modules, and integration annotations. It respects reduced-motion preferences and falls back to a fully visible static blueprint when JavaScript or IntersectionObserver is unavailable.
 
 ## Notes
 
