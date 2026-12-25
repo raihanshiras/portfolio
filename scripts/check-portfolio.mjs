@@ -53,7 +53,7 @@ for (const ref of stylesheetRefs) {
 const jsDir = join(root, "js");
 const scriptFiles = [
   "core.js", "story.js", "works.js", "scroll-effects.js",
-  "theme-flow.js", "optimized-assets.js", "blueprint-data.js", "blueprint.js"
+  "theme-flow.js", "optimized-assets.js", "blueprint-data.js", "blueprint.js", "blueprint-motion.js"
 ];
 const moduleFiles = ["scripts/check-portfolio.mjs", "scripts/optimize-images.mjs"];
 for (const file of scriptFiles) {
@@ -113,6 +113,13 @@ const blueprintDataSource = readFileSync(join(jsDir, "blueprint-data.js"), "utf8
 if (!blueprintSource.includes('addEventListener("keydown"') || !blueprintSource.includes('event.key === "Escape"')) throw new Error("Blueprint must support Escape to close the detail panel.");
 if (!blueprintSource.includes("aria-pressed") || !blueprintSource.includes("blueprintRelatedList")) throw new Error("Blueprint component selection and related links must remain accessible.");
 if (!blueprintDataSource.includes("window.BLUEPRINT_DATA")) throw new Error("Blueprint component data catalogue is missing.");
+if (!html.includes('src="js/blueprint-motion.js"')) throw new Error("Blueprint motion script must be loaded.");
+const blueprintMotionSource = readFileSync(join(jsDir, "blueprint-motion.js"), "utf8");
+if (!blueprintMotionSource.includes("IntersectionObserver") || !blueprintMotionSource.includes("prefers-reduced-motion")) throw new Error("Blueprint motion must be viewport-triggered and reduced-motion aware.");
+for (const stage of ["is-drawn", "is-routed", "is-assembled", "is-complete"]) {
+  if (!blueprintMotionSource.includes(stage)) throw new Error("Missing blueprint assembly stage: " + stage);
+}
+if (!cssSource.includes(".blueprint-section.is-routed") || !cssSource.includes(".blueprint-section.is-assembled")) throw new Error("Blueprint staged drawing styles are missing.");
 const blueprintComponentCount = [...blueprintDataSource.matchAll(/"id": "component-/g)].length;
 if (blueprintComponentCount !== 32) throw new Error("Expected 32 documented blueprint components; found " + blueprintComponentCount + ".");
 const themeFlowSource = readFileSync(join(jsDir, "theme-flow.js"), "utf8");
