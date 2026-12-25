@@ -1052,3 +1052,127 @@
     transition: none !important;
   }
 }
+
+/* Phase 4 — one-time viewport-triggered technical assembly sequence.
+   Default document remains visible when JavaScript is unavailable. */
+.blueprint-section.blueprint-motion-ready .blueprint-heading,
+.blueprint-section.blueprint-motion-ready .blueprint-board-topline,
+.blueprint-section.blueprint-motion-ready .blueprint-board-bottom,
+.blueprint-section.blueprint-motion-ready .blueprint-board::before,
+.blueprint-section.blueprint-motion-ready .blueprint-board::after,
+.blueprint-section.blueprint-motion-ready .blueprint-routing rect,
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-route,
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-route-port,
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-crosshair,
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-measure,
+.blueprint-section.blueprint-motion-ready .blueprint-module,
+.blueprint-section.blueprint-motion-ready .blueprint-module > *,
+.blueprint-section.blueprint-motion-ready .blueprint-central-label,
+.blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
+  opacity: 0;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-heading {
+  transform: translate3d(0,22px,0);
+  transition: opacity .65s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.blueprint-section.blueprint-motion-ready .blueprint-board-topline,
+.blueprint-section.blueprint-motion-ready .blueprint-board-bottom {
+  transform: translateY(8px);
+  transition: opacity .45s ease, transform .55s ease;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-board::before,
+.blueprint-section.blueprint-motion-ready .blueprint-board::after,
+.blueprint-section.blueprint-motion-ready .blueprint-routing rect {
+  transition: opacity .8s ease;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-route {
+  stroke-dasharray: var(--route-length,1200);
+  stroke-dashoffset: var(--route-length,1200);
+  transition: stroke-dashoffset 1.05s cubic-bezier(.22,.65,.25,1), opacity .25s ease;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-route-port,
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-crosshair,
+.blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-measure {
+  transition: opacity .45s ease;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-module {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(18px);
+  transition: clip-path .82s cubic-bezier(.2,.7,.2,1), opacity .55s ease,
+    transform .75s cubic-bezier(.2,.7,.2,1), border-color .25s ease, box-shadow .25s ease;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-module > * {
+  transform: translateY(9px);
+  transition: opacity .5s ease, transform .55s ease;
+}
+.blueprint-section.blueprint-motion-ready .blueprint-central-label {
+  transform: translate(-50%,-50%) scale(.72);
+  transition: opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+}
+.blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
+  transform: translateY(10px);
+  transition: opacity .5s ease, transform .55s ease;
+}
+/* Stage 1: drafting surface, grid and reference frame. */
+.blueprint-section.is-drawn .blueprint-heading,
+.blueprint-section.is-drawn .blueprint-board-topline,
+.blueprint-section.is-drawn .blueprint-board::before,
+.blueprint-section.is-drawn .blueprint-board::after,
+.blueprint-section.is-drawn .blueprint-routing rect {
+  opacity: 1;
+  transform: none;
+}
+/* Stage 2: routing paths trace into the integration junction. */
+.blueprint-section.is-routed .blueprint-routing .blueprint-route {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+.blueprint-section.is-routed .blueprint-routing .blueprint-route-port,
+.blueprint-section.is-routed .blueprint-routing .blueprint-crosshair,
+.blueprint-section.is-routed .blueprint-routing .blueprint-measure {
+  opacity: 1;
+}
+/* Stage 3: system groups resolve in a measured sequence. */
+.blueprint-section.is-assembled .blueprint-module {
+  clip-path: inset(0);
+  opacity: 1;
+  transform: translateY(0);
+}
+.blueprint-section.is-assembled .blueprint-module > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+.blueprint-section.is-assembled .blueprint-module:nth-child(1) { transition-delay: 0ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(2) { transition-delay: 120ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(3) { transition-delay: 240ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(4) { transition-delay: 360ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(1) > * { transition-delay: 90ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(2) > * { transition-delay: 210ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(3) > * { transition-delay: 330ms; }
+.blueprint-section.is-assembled .blueprint-module:nth-child(4) > * { transition-delay: 450ms; }
+/* Stage 4: integration marker, metadata and interaction affordance. */
+.blueprint-section.is-complete .blueprint-central-label,
+.blueprint-section.is-complete .blueprint-interaction-hint,
+.blueprint-section.is-complete .blueprint-board-bottom {
+  opacity: 1;
+  transform: none;
+  transition-delay: .1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blueprint-section.blueprint-motion-ready .blueprint-heading,
+  .blueprint-section.blueprint-motion-ready .blueprint-board-topline,
+  .blueprint-section.blueprint-motion-ready .blueprint-board-bottom,
+  .blueprint-section.blueprint-motion-ready .blueprint-board::before,
+  .blueprint-section.blueprint-motion-ready .blueprint-board::after,
+  .blueprint-section.blueprint-motion-ready .blueprint-routing *,
+  .blueprint-section.blueprint-motion-ready .blueprint-module,
+  .blueprint-section.blueprint-motion-ready .blueprint-module > *,
+  .blueprint-section.blueprint-motion-ready .blueprint-central-label,
+  .blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+}
