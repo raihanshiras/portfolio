@@ -21,7 +21,7 @@
   let active = false;
   let raf = 0;
   let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
-  const cameraHome = { x: 0, y: 0, z: 13.5 };
+  const cameraHome = { x: 0, y: 0, z: compact.matches ? 19 : 13.5 };
 
   function stopAnimation() {
     if (raf) cancelAnimationFrame(raf);
@@ -126,19 +126,26 @@
       scene.add(new THREE.AmbientLight(0x91adbd, 0.65));
 
       // Dimensional frames align with the four existing SVG/CSS system groups.
-      addFrame(-3.25, 1.72, 5.25, 2.65, 0xc4a574);
-      addFrame(3.25, 1.72, 5.25, 2.65, 0x90b5c5);
-      addFrame(-3.25, -1.72, 5.25, 2.65, 0xa6b99f);
-      addFrame(3.25, -1.72, 5.25, 2.65, 0xb7a5cc);
-
+      if (compact.matches) {
+        addFrame(0, 4.5, 5.15, 2.25, 0xc4a574);
+        addFrame(0, 1.5, 5.15, 2.25, 0x90b5c5);
+        addFrame(0, -1.5, 5.15, 2.25, 0xa6b99f);
+        addFrame(0, -4.5, 5.15, 2.25, 0xb7a5cc);
+        addRoute([[0, 4.4, 0.2], [0, 0, 0.1], [0, -4.4, 0.2]], 0xc2a574);
+      } else {
+        addFrame(-3.25, 1.72, 5.25, 2.65, 0xc4a574);
+        addFrame(3.25, 1.72, 5.25, 2.65, 0x90b5c5);
+        addFrame(-3.25, -1.72, 5.25, 2.65, 0xa6b99f);
+        addFrame(3.25, -1.72, 5.25, 2.65, 0xb7a5cc);
+        addRoute([[-3.2, 1.65, 0.2], [0, 0, 0.1], [3.2, 1.65, 0.2]], 0xc2a574);
+        addRoute([[-3.2, -1.65, 0.2], [0, 0, 0.1], [3.2, -1.65, 0.2]], 0x91aebb);
+      }
       // Fine connector geometry is intentionally subordinate to the SVG routes.
-      addRoute([[-3.2, 1.65, 0.2], [0, 0, 0.1], [3.2, 1.65, 0.2]], 0xc2a574);
-      addRoute([[-3.2, -1.65, 0.2], [0, 0, 0.1], [3.2, -1.65, 0.2]], 0x91aebb);
       addNode(0, 0, 0xc2a574, 0.06);
-      addNode(-3.2, 1.65, 0xc4a574, 0.035);
-      addNode(3.2, 1.65, 0x90b5c5, 0.035);
-      addNode(-3.2, -1.65, 0xa6b99f, 0.035);
-      addNode(3.2, -1.65, 0xb7a5cc, 0.035);
+      addNode(compact.matches ? 0 : -3.2, compact.matches ? 4.4 : 1.65, 0xc4a574, 0.035);
+      addNode(compact.matches ? 0 : 3.2, compact.matches ? 1.45 : 1.65, 0x90b5c5, 0.035);
+      addNode(compact.matches ? 0 : -3.2, compact.matches ? -1.45 : -1.65, 0xa6b99f, 0.035);
+      addNode(compact.matches ? 0 : 3.2, compact.matches ? -4.4 : -1.65, 0xb7a5cc, 0.035);
 
       if ("ResizeObserver" in window) {
         resizeObserver = new ResizeObserver(resize);
