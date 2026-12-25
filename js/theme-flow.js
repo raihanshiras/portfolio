@@ -63,7 +63,7 @@
     root.classList.add("theme-flow");
 
     // The surface joins the page as the blueprint section arrives. It starts
-    // out cream, the same colour the stack already uses.
+    // out cream, matching the editorial background of the preceding story section.
     const fadeTrigger = watch("fade", { trigger: blueprint, start: "top bottom", end: "top 35%" });
     // Cream -> charcoal. Held until the blueprint has left the screen, and
     // finished before Web Experiences begins its own entrance (its top at 85%).
