@@ -1972,7 +1972,7 @@ html.motion-static .story-bg-word {
   z-index:-1;
   pointer-events:none;
   background:var(--theme-cream);
-  opacity:0;                      /* faded in by the controller as #stack arrives */
+  opacity:0;                      /* faded in by the controller as #technologyBlueprint arrives */
   contain:strict;
 }
 .theme-surface-layer{
@@ -2005,4 +2005,54 @@ html.motion-static .story-bg-word {
 }
 @media (max-width:768px){
   :root{ --theme-gap-in:130vh; --theme-gap-out:120vh; }
+}
+
+
+/* Story intro statue alignment — keep the sculpture in its own visual lane. */
+.editorial-story .story-intro {
+  position: relative;
+  align-items: center;
+  min-height: clamp(330px, 29vw, 420px);
+  padding-right: clamp(190px, 24vw, 320px);
+}
+.editorial-story .story-intro .story-three-faces {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: auto;
+  bottom: auto;
+  display: block;
+  width: clamp(235px, 23vw, 320px);
+  max-width: none;
+  height: auto;
+  margin: 0;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.editorial-story .story-intro .story-three-faces:hover {
+  transform: translateY(calc(-50% - 5px));
+}
+.editorial-story .story-intro .intro-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+  padding-right: .5rem;
+}
+@media (max-width: 900px) {
+  .editorial-story .story-intro {
+    min-height: 300px;
+    padding-right: 205px;
+  }
+  .editorial-story .story-intro .story-three-faces {
+    width: 190px;
+  }
+}
+@media (max-width: 600px) {
+  .editorial-story .story-intro {
+    min-height: 0;
+    padding-right: 0;
+  }
+  .editorial-story .story-intro .story-three-faces {
+    display: none;
+  }
 }

@@ -19,8 +19,8 @@
   const surface = document.getElementById("themeSurface");
   const gapIn = document.getElementById("themeGapIn");
   const gapOut = document.getElementById("themeGapOut");
-  const stack = document.getElementById("stack");
-  if (!surface || !gapIn || !gapOut || !stack) return;
+  const blueprint = document.getElementById("technologyBlueprint");
+  if (!surface || !gapIn || !gapOut || !blueprint) return;
 
   gsap.registerPlugin(ScrollTrigger);
 
@@ -62,10 +62,10 @@
 
     root.classList.add("theme-flow");
 
-    // The surface joins the page as the stack section arrives. It starts
-    // out cream, the same colour the stack already uses.
-    const fadeTrigger = watch("fade", { trigger: stack, start: "top bottom", end: "top 35%" });
-    // Cream -> charcoal. Held until the ribbon has left the screen, and
+    // The surface joins the page as the blueprint section arrives. It starts
+    // out cream, matching the editorial background of the preceding story section.
+    const fadeTrigger = watch("fade", { trigger: blueprint, start: "top bottom", end: "top 35%" });
+    // Cream -> charcoal. Held until the blueprint has left the screen, and
     // finished before Web Experiences begins its own entrance (its top at 85%).
     const darkTrigger = watch("toDark", { trigger: gapIn, start: "top 10%", end: "bottom 92%" });
     // Charcoal -> white. Held until Creative Works has finished leaving,
