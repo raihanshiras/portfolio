@@ -18,17 +18,36 @@ const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
 if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Set(missingAnchors)].join(", "));
 
 const requiredIds = [
-  "hero", "editorialStory", "projects", "worksHeader",
-  "worksGallery", "webViewport", "webTrack", "mediaViewport",
-  "mediaTrack", "webCount", "creativeWorks", "creativeHeader",
-  "creativeGallery", "creativeCount", "contact"
+  "hero", "editorialStory", "technologyBlueprint", "blueprintBoard", "themeGapIn",
+  "projects", "worksHeader", "worksGallery", "webViewport", "webTrack",
+  "mediaViewport", "mediaTrack", "webCount", "creativeWorks",
+  "creativeHeader", "creativeGallery", "creativeCount", "contact"
 ];
 const missingIds = requiredIds.filter((id) => !idSet.has(id));
 if (missingIds.length) throw new Error("Required elements missing: " + missingIds.join(", "));
 
+const blueprintIndex = html.indexOf('id="technologyBlueprint"');
+const themeGapIndex = html.indexOf('id="themeGapIn"');
+if (blueprintIndex < 0 || themeGapIndex < 0 || blueprintIndex > themeGapIndex) {
+  throw new Error("Digital Blueprint must appear before the incoming theme-transition gap.");
+}
+if (!html.includes('href="css/blueprint.css"')) {
+  throw new Error("The isolated blueprint stylesheet must be linked from index.html.");
+}
+
 const localRefs = [
   ...html.matchAll(/(?:src|href|data-src)=["']((?:css|js|assets)\/[^"']+)["']/g)
 ].map((match) => match[1]);
+
+const cssPaths = ["css/styles.css", "css/blueprint.css"].map((file) => join(root, file));
+for (const file of cssPaths) {
+  if (!existsSync(file)) throw new Error("Missing stylesheet: " + file.replace(root + "/", ""));
+}
+const cssSource = cssPaths.map((file) => readFileSync(file, "utf8")).join("\n");
+const stylesheetRefs = localRefs.filter((ref) => ref.startsWith("css/"));
+for (const ref of stylesheetRefs) {
+  if (!existsSync(join(root, ref))) throw new Error("Missing stylesheet reference: " + ref);
+}
 
 const jsDir = join(root, "js");
 const scriptFiles = [
@@ -51,8 +70,6 @@ if (!navSource.includes("const reducedMotion = window.matchMedia") ||
   throw new Error("Floating navigation must respect the reduced-motion preference in its own scope.");
 }
 
-const cssFile = join(root, "css", "styles.css");
-if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
 const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
 for (const match of cssSource.matchAll(/url\(\s*["']?(assets\/[^"')]+)["']?\s*\)/g)) {
   referencedAssets.add(match[1]);
@@ -61,7 +78,7 @@ for (const file of moduleFiles) {
   const full = join(root, file);
   if (!existsSync(full)) throw new Error("Missing module: " + file);
   const result = spawnSync(process.execPath, ["--check", full], { encoding: "utf8" });
-  if (result.status !== 0) throw new Error("JavaScript module syntax error in " + file + ":\\n" + result.stderr);
+  if (result.status !== 0) throw new Error("JavaScript module syntax error in " + file + ":\n" + result.stderr);
 }
 const manifestPath = join(root, "assets", "optimized", "manifest.json");
 if (!existsSync(manifestPath)) throw new Error("Missing optimized asset manifest.");
@@ -86,8 +103,14 @@ if (html.includes('class="defines-section"') || html.includes('id="definesVideo"
 if (html.includes('From Thought') || html.includes('class="works-intro"') || html.includes('id="worksWindow"') || html.includes('id="worksSky"')) throw new Error("The removed Thought to Design / image-window showcase is still present.");
 if (html.includes('class="story-metrics"') || html.includes('data-count=')) throw new Error("Placeholder story counters must not return.");
 if ((html.match(/class="story-disclosure"/g) || []).length !== 3) throw new Error("All three optional story disclosures must be present.");
-if (html.includes("<style>")) throw new Error("Inline CSS remains; expected css/styles.css.");
+if (html.includes("<style>")) throw new Error("Inline CSS remains; expected external stylesheets.");
 if (/<script>\s*[\s\S]*?<\/script>/i.test(html)) throw new Error("Inline JavaScript remains; expected external JS modules.");
+if (html.includes('id="stack"')) throw new Error("The removed legacy Technology Stack section must stay removed.");
+
+const themeFlowSource = readFileSync(join(jsDir, "theme-flow.js"), "utf8");
+if (!themeFlowSource.includes('getElementById("technologyBlueprint")')) {
+  throw new Error("Theme flow must use the Digital Blueprint as its incoming transition trigger.");
+}
 
 const showcases = [...html.matchAll(/<section class="showcase [\s\S]*?<\/section>/g)].map((match) => match[0]);
 if (showcases.length !== 2 || showcases.some((block) => (block.match(/<section/g) || []).length !== 1)) {
@@ -99,4 +122,4 @@ if (!showcases[0].includes('id="projects"') || !showcases[0].includes('id="webTr
 }
 
 console.log("Portfolio checks passed.");
-console.log("Validated " + ids.length + " unique IDs, " + referencedAssets.size + " referenced assets, and " + scriptFiles.length + " JavaScript files.");
+console.log("Validated " + ids.length + " unique IDs, " + referencedAssets.size + " referenced assets, " + scriptFiles.length + " JavaScript files, and the Digital Blueprint section.");

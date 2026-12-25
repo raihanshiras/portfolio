@@ -1972,7 +1972,7 @@ html.motion-static .story-bg-word {
   z-index:-1;
   pointer-events:none;
   background:var(--theme-cream);
-  opacity:0;                      /* faded in by the controller as #stack arrives */
+  opacity:0;                      /* faded in by the controller as #technologyBlueprint arrives */
   contain:strict;
 }
 .theme-surface-layer{
