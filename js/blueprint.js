@@ -7,7 +7,7 @@ const board=section.querySelector("#blueprintBoard"),panel=section.querySelector
 const closeButton=section.querySelector("#blueprintDetailClose"),resetButton=section.querySelector("#blueprintReset");
 const hint=section.querySelector("#blueprintInteractionHint"),title=section.querySelector("#blueprintDetailTitle");
 const category=section.querySelector("#blueprintDetailCategory"),description=section.querySelector("#blueprintDetailDescription");
-const status=section.querySelector("#blueprintDetailStatus"),reference=section.querySelector("#blueprintDetailReference");
+const reference=section.querySelector("#blueprintDetailReference");
 const indexLabel=section.querySelector("#blueprintDetailIndex"),relatedList=section.querySelector("#blueprintRelatedList");
 if(!board||!panel||!closeButton||!resetButton||!hint)return;
 const touchMode=window.matchMedia("(hover: none), (pointer: coarse)").matches;
@@ -60,7 +60,7 @@ function showComponent(name,trigger,event){
  const record=byName.get(name);if(!record)return;window.clearTimeout(closeTimer);
  activeName=name;lastTrigger=trigger||lastTrigger;const number=data.indexOf(record)+1;
  title.textContent=record.name;category.textContent=record.category;description.textContent=record.description;
- status.textContent=record.status;reference.textContent="COMPONENT / "+String(number).padStart(3,"0");
+ reference.textContent="COMPONENT / "+String(number).padStart(3,"0");
  indexLabel.textContent=String(number).padStart(2,"0")+" / "+String(data.length).padStart(2,"0");
  renderRelated(record);applyHighlight(name);panel.hidden=false;panel.classList.remove("is-closing");panel.classList.add("is-open");hint.classList.add("is-obscured");if(event&&!touchMode)movePanel(event);
 }
