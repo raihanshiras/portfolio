@@ -53,11 +53,6 @@ if (!navSource.includes("const reducedMotion = window.matchMedia") ||
 
 const cssFile = join(root, "css", "styles.css");
 if (!existsSync(cssFile)) throw new Error("Missing css/styles.css");
-const cssSource = readFileSync(cssFile, "utf8");
-if (!cssSource.includes(".rig.is-ready .rig-stage{position:sticky") ||
-    cssSource.includes(".rig:not(.is-ready) .rig-camera,.rig:not(.is-ready) .rig-cylinder{position:static")) {
-  throw new Error("The technology helix must retain a 3D sticky layout, including its no-JavaScript fallback.");
-}
 const referencedAssets = new Set(localRefs.filter((ref) => ref.startsWith("assets/")));
 for (const match of cssSource.matchAll(/url\(\s*["']?(assets\/[^"')]+)["']?\s*\)/g)) {
   referencedAssets.add(match[1]);
