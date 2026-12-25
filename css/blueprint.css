@@ -447,41 +447,7 @@
   line-height: 1.4;
 }
 
-.blueprint-central-label {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  display: flex;
-  width: 4.6rem;
-  height: 4.6rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: .18rem;
-  border: 1px solid rgba(193, 160, 108, .63);
-  border-radius: 50%;
-  background: #17232c;
-  box-shadow: 0 0 0 .45rem rgba(16, 24, 32, .9), 0 0 28px rgba(193, 160, 108, .1);
-  color: #d1b27d;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
 
-.blueprint-central-label span {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.blueprint-central-label small {
-  color: rgba(214, 224, 230, .54);
-  font-size: .34rem;
-  letter-spacing: .12em;
-  line-height: 1.2;
-  text-align: center;
-}
 
 .blueprint-board-bottom {
   min-height: 3.8rem;
@@ -1067,7 +1033,6 @@
 .blueprint-section.blueprint-motion-ready .blueprint-routing .blueprint-measure,
 .blueprint-section.blueprint-motion-ready .blueprint-module,
 .blueprint-section.blueprint-motion-ready .blueprint-module > *,
-.blueprint-section.blueprint-motion-ready .blueprint-central-label,
 .blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
   opacity: 0;
 }
@@ -1151,7 +1116,6 @@
 .blueprint-section.is-assembled .blueprint-module:nth-child(3) > * { transition-delay: 330ms; }
 .blueprint-section.is-assembled .blueprint-module:nth-child(4) > * { transition-delay: 450ms; }
 /* Stage 4: integration marker, metadata and interaction affordance. */
-.blueprint-section.is-complete .blueprint-central-label,
 .blueprint-section.is-complete .blueprint-interaction-hint,
 .blueprint-section.is-complete .blueprint-board-bottom {
   opacity: 1;
@@ -1167,8 +1131,7 @@
   .blueprint-section.blueprint-motion-ready .blueprint-routing *,
   .blueprint-section.blueprint-motion-ready .blueprint-module,
   .blueprint-section.blueprint-motion-ready .blueprint-module > *,
-  .blueprint-section.blueprint-motion-ready .blueprint-central-label,
-  .blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
+    .blueprint-section.blueprint-motion-ready .blueprint-interaction-hint {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
@@ -1176,3 +1139,10 @@
     transition: none !important;
   }
 }
+
+/* Hover-first component inspection. */
+.blueprint-component{cursor:help}
+.blueprint-detail-panel{pointer-events:auto}
+.blueprint-detail-panel.is-open{animation:blueprint-panel-arrive .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes blueprint-panel-arrive{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){.blueprint-detail-panel.is-open{animation:none}}
