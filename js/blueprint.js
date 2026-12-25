@@ -84,7 +84,14 @@ section.querySelectorAll(".blueprint-component-list li").forEach(item=>{
  if(touchMode)button.addEventListener("click",()=>showComponent(name,button));
 });
 board.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));
-board.addEventListener("pointermove",(event)=>movePanel(event));board.addEventListener("mouseleave",scheduleHide);
+board.addEventListener("pointermove",(event)=>{
+ const skillTarget=event.target.closest(".blueprint-component, .blueprint-related-chip");
+ if(!skillTarget){
+  if(!panel.hidden)hidePanel(false);
+  return;
+ }
+ movePanel(event);
+});board.addEventListener("mouseleave",scheduleHide);
 panel.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));panel.addEventListener("mouseleave",scheduleHide);
 closeButton.addEventListener("click",()=>hidePanel(true));resetButton.addEventListener("click",()=>hidePanel(false));
 document.addEventListener("keydown",event=>{if (event.key === "Escape" && !panel.hidden) {event.preventDefault();hidePanel(true);}});
