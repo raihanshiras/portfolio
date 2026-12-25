@@ -76,7 +76,7 @@ section.querySelectorAll(".blueprint-component-list li").forEach(item=>{
 board.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));board.addEventListener("mouseleave",scheduleHide);
 panel.addEventListener("mouseenter",()=>window.clearTimeout(closeTimer));panel.addEventListener("mouseleave",scheduleHide);
 closeButton.addEventListener("click",()=>hidePanel(true));resetButton.addEventListener("click",()=>hidePanel(false));
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){event.preventDefault();hidePanel(true);}});
+document.addEventListener("keydown",event=>{if (event.key === "Escape" && !panel.hidden) {event.preventDefault();hidePanel(true);}});
 section.querySelectorAll(".blueprint-component-list").forEach(list=>list.setAttribute("aria-label","Hover or focus a technology component to inspect it"));
 const count=section.querySelector(".blueprint-summary-item:nth-child(2) strong");if(count)count.textContent=String(data.length).padStart(2,"0");
 })();
