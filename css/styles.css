@@ -2056,3 +2056,40 @@ html.motion-static .story-bg-word {
     display: none;
   }
 }
+
+
+/* Showcase chapters now share the warm editorial cream palette. */
+.showcase {
+  --sc-bg: #f6f2ea;
+  --sc-ink: #101010;
+  --sc-soft: rgba(16, 16, 16, .58);
+  --sc-line: rgba(16, 16, 16, .14);
+  background: var(--sc-bg);
+  color: var(--sc-ink);
+}
+.showcase + .showcase {
+  border-top-color: var(--sc-line);
+}
+.showcase-count {
+  color: rgba(16, 16, 16, .12);
+}
+.showcase-visual {
+  background: #e9e3d8;
+  box-shadow: 0 26px 56px -30px rgba(45, 36, 24, .32);
+}
+.showcase-visual::after {
+  box-shadow: inset 0 0 0 1px rgba(16, 16, 16, .1);
+}
+.showcase .showcase-link:focus-visible,
+.showcase-viewport:focus-visible {
+  outline-color: var(--sc-ink);
+}
+.showcase-viewport {
+  scrollbar-color: var(--sc-line) transparent;
+}
+.showcase-progress {
+  background: var(--sc-line);
+}
+.showcase-progress span {
+  background: var(--sc-ink);
+}
