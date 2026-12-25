@@ -1136,8 +1136,11 @@
 }
 
 /* Hover-first component inspection. */
-.blueprint-component{cursor:help}
-.blueprint-detail-panel{pointer-events:auto}
+.blueprint-component{cursor:pointer}
+.blueprint-detail-panel{pointer-events:none}
+@media (hover:hover) and (pointer:fine) {
+ .blueprint-detail-panel { position:fixed; top:0; right:auto; z-index:10000; width:min(22rem,calc(100vw - 2rem)); margin:0; pointer-events:none; }
+}
 .blueprint-detail-panel.is-open{animation:blueprint-panel-arrive .24s cubic-bezier(.2,.7,.2,1) both}
 @keyframes blueprint-panel-arrive{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(prefers-reduced-motion:reduce){.blueprint-detail-panel.is-open{animation:none}}
