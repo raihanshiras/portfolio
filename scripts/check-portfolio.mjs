@@ -18,7 +18,7 @@ const missingAnchors = [...html.matchAll(/href=["']#([^"']+)["']/g)]
 if (missingAnchors.length) throw new Error("Broken in-page links: " + [...new Set(missingAnchors)].join(", "));
 
 const requiredIds = [
-  "hero", "editorialStory", "technologyBlueprint", "blueprintBoard", "blueprintDetailPanel", "blueprintDetailClose", "blueprintReset", "themeGapIn",
+  "hero", "editorialStory", "technologyBlueprint", "blueprintBoard", "blueprintDetailPanel", "blueprintDetailClose", "themeGapIn",
   "projects", "worksHeader", "worksGallery", "webViewport", "webTrack",
   "mediaViewport", "mediaTrack", "webCount", "creativeWorks",
   "creativeHeader", "creativeGallery", "creativeCount", "contact"
@@ -108,6 +108,7 @@ if ((html.match(/class="story-disclosure"/g) || []).length !== 3) throw new Erro
 if (html.includes("<style>")) throw new Error("Inline CSS remains; expected external stylesheets.");
 if (/<script>\s*[\s\S]*?<\/script>/i.test(html)) throw new Error("Inline JavaScript remains; expected external JS modules.");
 if (html.includes('id="stack"')) throw new Error("The removed legacy Technology Stack section must stay removed.");
+if (html.includes("blueprint-interaction-hint") || html.includes("blueprint-board-bottom") || html.includes("blueprintReset")) throw new Error("The Digital Blueprint bottom ribbons must stay removed.");
 
 const blueprintSource = readFileSync(join(jsDir, "blueprint.js"), "utf8");
 const blueprintDataSource = readFileSync(join(jsDir, "blueprint-data.js"), "utf8");
