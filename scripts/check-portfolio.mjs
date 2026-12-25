@@ -151,3 +151,8 @@ for (const token of ["IntersectionObserver", "ResizeObserver", "visibilitychange
 }
 if (!depthSource.includes("three@0.170.0")) throw new Error("Three.js dependency must remain version-pinned.");
 if (!cssSource.includes(".blueprint-depth-canvas")) throw new Error("Blueprint depth canvas styles are missing.");
+
+const forbiddenBlueprintMarkup = ["blueprint-board-topline", "blueprint-module-symbol", "blueprint-module-description", "blueprint-module-footer", "blueprint-detail-status"];
+for (const selector of forbiddenBlueprintMarkup) {
+  if (html.includes(selector)) throw new Error("Decorative blueprint element should be absent: " + selector);
+}
